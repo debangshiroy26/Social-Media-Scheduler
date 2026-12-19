@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
-import { dummyGenerationData } from "../assets/assets";
+import { dummyGenerationData, PLATFORMS } from "../assets/assets";
 import {
   ArrowRightIcon,
+  CalendarIcon,
+  ClockIcon,
   HistoryIcon,
   Loader2Icon,
+  TimerIcon,
   Wand2Icon,
+  XIcon,
 } from "lucide-react";
 
 const AIComposer = () => {
@@ -33,6 +37,13 @@ const AIComposer = () => {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
+    }, 2000);
+  };
+
+  const handleSchedule = async () => {
+    setScheduling(true);
+    setTimeout(() => {
+      setScheduling(false);
     }, 2000);
   };
 
@@ -164,7 +175,104 @@ const AIComposer = () => {
           )}
         </div>
       </div>
+
       {/* Scheduler Modal */}
+      {activeScheduler && (
+        <div className="fixed inset-0 min-h-screen z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-300">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="flex items-center justify-between px-8 py-4 border-b border-slate-100 bg-slate-50/30">
+              <h3 className="text-slate-900">Schedule Generation</h3>
+              <button
+                onClick={() => setActiveScheduler(null)}
+                className="p-2 rounded-full hover:bg-slate-100 text-slate-400 transition-colors"
+              >
+                <XIcon className="size-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-8 space-y-4">
+              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 space-y-4">
+                <p className="text-slate-800 text-sm leading-relaxed whitespace-pre-wrap">
+                  {activeScheduler.prompt}
+                </p>
+              </div>
+
+              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 space-y-4">
+                <p className="text-slate-800 text-sm leading-relaxed whitespace-pre-wrap">
+                  {activeScheduler.content}
+                </p>
+                {activeScheduler.mediaUrl && (
+                  <img
+                    src={activeScheduler.mediaUrl}
+                    alt="preview"
+                    className="w-full aspect-video object-cover rounded-xl border border-slate-200 shadow-sm"
+                  />
+                )}
+              </div>
+            </div>
+            <div className="p-8 bg-slate-50/50 border-t border-slate-50 space-y-8">
+              {/* Option */}
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-xs text-slate-600 uppercase tracking-widest mb-4">
+                    Select Channels
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {PLATFORMS.map((p) => {
+                      const active = selectedPlatforms.includes(p.id);
+                      return (
+                        <button
+                          key={p.id}
+                          onClick={() =>
+                            setSelectedPlatforms((prev) =>
+                              prev.includes(p.id)
+                                ? prev.filter((x) => x !== p.id)
+                                : [...prev, p.id],
+                            )
+                          }
+                          className={`p-2.5 rounded-md border text-xs ${active ? "bg-red-500/80 text-white" : "bg-white border-slate-200 text-slate-400 hover:border-slate-300"}`}
+                        >
+                          <p.icon className="size-4.5" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="relative">
+                    <CalendarIcon className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="date"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-md text-slate-900 text-sm focus:outline-none transition-all"
+                      value={scheduledDate}
+                      onChange={(e) => setScheduledDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="relative">
+                    <ClockIcon className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="time"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-md text-slate-900 text-sm focus:outline-none transition-all"
+                      value={scheduledTime}
+                      onChange={(e) => setScheduledTime(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={handleSchedule}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-md bg-slate-200 text-slate-700 hover:bg-red-500 hover:text-white transition"
+              >
+                {scheduling ? (
+                  <Loader2Icon className="size-4 animate-spin" />
+                ) : (
+                  <TimerIcon className="size-4" />
+                )}
+                Schedule Post
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
