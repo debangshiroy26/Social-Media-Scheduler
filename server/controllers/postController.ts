@@ -2,20 +2,47 @@ import { Response } from "express";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
 import { GoogleGenAI } from "@google/genai";
 import axios from "axios";
+import { cloudinary } from "../config/cloudinary.js";
+import { Generation } from "../models/Generation.js";
 
 // Helper to poll Leonardo.ai
-const pollLeonardoJob= async(generationId: string, apiKey: string) : Promise<string>=>{
-  const maxRetries =20;
-  const delay= 5000;
+const pollLeonardoJob = async (
+  generationId: string,
+  apiKey: string,
+): Promise<string> => {
+  const maxRetries = 20;
+  const delay = 5000;
 
- for(let i; i maxRetries; i++){
+  for (let i = 0; i < maxRetries; i++) {
     try {
-      const response = await axios.get(`https://cloud.leonardo.ai/api/rest/v1/generations/{generationid}`, {headers:{accept: "application/json", authorization: `Bearer ${apiKey}`}})
-    } catch (error) {
-      
+      const response = await axios.get(
+        `https://cloud.leonardo.ai/api/rest/v1/generations/{generationid}`,
+        {
+          headers: {
+            accept: "application/json",
+            authorization: `Bearer ${apiKey}`,
+          },
+        },
+      );
+
+      const generation = response.data.generations_by_pk;
+      if (generation.status === "COMPLETE") {
+        if (
+          generation.generated_images &&
+          generation.generated_images.length > 0
+        ) {
+          return generation.generated_images[0].url;
+        }
+        throw new Error("Generation complete but no image found.");
+      }
+      if (generation.status === "FAILED") {
+        throw new Error("Leonardo.ai generation failed.");
+      }
+    } catch (err: any) {
+      console.error("Polling error:", err?.response?.data || err.message);
     }
   }
-}
+};
 
 // Generate post
 // POST /api/posts/generate
@@ -92,11 +119,32 @@ export const generatePost = async (
             },
           );
           const generationId = leoResponse.data.generate.generationId;
-          const tempUrl = await;
+          const tempUrl = await pollLeonardoJob(generationId, leonardoKey);
+
+          // Upload to Cloudinary for persistence
+          const uploadResult = await cloudinary.uploader.upload(tempUrl, {
+            folder: "ai-generations",
+          });
+          mediaUrl = uploadResult.secure_url;
         }
-      } catch (error) {}
+      } catch (err: any) {
+        console.error("Image generation failed:", err);
+      }
     }
-  } catch (error) {}
+
+    // Save generation to DB
+    const generation = await Generation.create({
+      user: req.user._id,
+      prompt,
+      content,
+      mediaUrl,
+      mediaType: mediaUrl ? "image" : undefined,
+      tone,
+    });
+    res.json(generation);
+  } catch (error: any) {
+    res.status(500).json({ message: error?.message || "Server error" });
+  }
 };
 
 // Get generations
