@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* Theme is switched by toggling the `dark` class on <html> (see src/theme.ts) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Colour tokens (see design.md) ---------- */
+:root {
+    --background: #fafafa;
+    --surface: #ffffff;
+    --surface-highlight: #f4f4f5;
+    --border: #e4e4e7;
+    --text-primary: #0a0a0a;
+    --text-secondary: #525252;
+    --accent-purple: #9333ea;
+    --accent-green: #16a34a;
+    --danger: #dc2626;
+    --warning: #b45309;
+    --inverse: #0a0a0a;
+    --inverse-text: #ffffff;
+    --glow: rgba(147, 51, 234, 0.12);
+    --scrollbar: #d4d4d8;
+    color-scheme: light;
+}
+
+.dark {
+    --background: #030303;
+    --surface: #0a0a0a;
+    --surface-highlight: #121212;
+    --border: #222222;
+    --text-primary: #ededed;
+    --text-secondary: #a5a5a5;
+    --accent-purple: #a855f7;
+    --accent-green: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+    --inverse: #ffffff;
+    --inverse-text: #000000;
+    --glow: rgba(88, 28, 135, 0.18);
+    --scrollbar: #333333;
+    color-scheme: dark;
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-highlight: var(--surface-highlight);
+    --color-line: var(--border);
+    --color-fg: var(--text-primary);
+    --color-muted: var(--text-secondary);
+    --color-accent: var(--accent-purple);
+    --color-success: var(--accent-green);
+    --color-danger: var(--danger);
+    --color-warning: var(--warning);
+    --color-inverse: var(--inverse);
+    --color-inverse-fg: var(--inverse-text);
+    --color-glow: var(--glow);
+
+    --font-sans: "Inter", sans-serif;
+    --font-serif: "Playfair Display", serif;
+
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-reveal: reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-20px);
+        }
+    }
+    @keyframes reveal {
+        0% {
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+}
+
+/* ---------- Base ---------- */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition:
+        background-color 0.3s,
+        color 0.3s;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--text-primary) 20%, transparent);
+}
+
+button {
+    cursor: pointer;
+}
+
+/* ---------- Design system utilities ---------- */
+@utility glass-panel {
+    background: color-mix(in srgb, var(--surface) 60%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+@utility text-gradient {
+    background: linear-gradient(to bottom right, var(--text-primary) 0%, var(--text-secondary) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+@utility mask-linear {
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+@utility grid-bg {
+    background-size: 40px 40px;
+    background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--text-primary) 3%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--text-primary) 3%, transparent) 1px, transparent 1px);
+}
+
+@utility card-hover {
+    &:hover {
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--text-primary) 10%, transparent),
+            0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar);
+    border-radius: 3px;
+}

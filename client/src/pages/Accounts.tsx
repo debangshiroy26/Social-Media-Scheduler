@@ -42,14 +42,14 @@ const Accounts = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
         <div>
-          <h2 className="text-xl text-slate-900">Connected Accounts</h2>
-          <p className="text-slate-500 text-sm mt-0.5">
+          <h2 className="text-2xl font-medium tracking-tight text-fg">Connected Accounts</h2>
+          <p className="text-muted text-sm mt-1">
             {accounts.length} of {PLATFORMS.length} platforms connected
           </p>
         </div>
         <button
           onClick={() => setShowPlatformPicker(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-full font-medium transition-all w-full sm:w-auto justify-center"
+          className="flex items-center gap-2 px-6 py-3 bg-inverse text-inverse-fg hover:opacity-85 rounded-full font-semibold transition-all w-full sm:w-auto justify-center"
         >
           <PlusIcon className="size-4" /> Connect Account
         </button>

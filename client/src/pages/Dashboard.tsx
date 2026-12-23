@@ -66,75 +66,80 @@ const Dashboard = () => {
     },
   ];
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-7xl">
       {/* Welcome bar */}
       <div>
-        <h2 className="text-2xl text-slate-900">Good Morning! 👋</h2>
-        <p className="text-slate-500 text-sm mt-0.5">
+        <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-fg">
+          Good <span className="font-serif italic text-fg/50">Morning!</span> 👋
+        </h2>
+        <p className="text-muted text-sm mt-2">
           Here's what's happening with your social accounts today.
         </p>
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((card) => (
           <div
             key={card.label}
-            className="bg-white hover:bg-red-50 relative border border-slate-200 rounded-2xl p-5 hover:border-red-200 transition-all"
+            className="group bg-surface relative overflow-hidden border border-fg/5 rounded-3xl p-6 card-hover transition-all duration-300"
           >
-            <div className="flex items-center justify-between mb-4">
-              <div className="text-3xl font-medium text-slate-800 tabular-nums">
+            <div className="absolute inset-0 bg-linear-to-br from-fg/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="relative flex items-center justify-between mb-4">
+              <div className="text-4xl font-medium tracking-tight text-fg tabular-nums">
                 {card.value}
               </div>
 
-              <div className="text-xs absolute right-4 top-4 text-red-500 flex items-center gap-1">
+              <div className="text-xs absolute right-0 top-0 text-success flex items-center gap-1">
                 <TrendingUpIcon className="size-3" />
                 {card.trend}
               </div>
             </div>
-            <p className="text-sm text-slate-500 mt-1">{card.label}</p>
+            <p className="relative text-xs font-semibold uppercase tracking-widest text-muted mt-1">
+              {card.label}
+            </p>
           </div>
         ))}
       </div>
 
       {/* Activity Feed */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h2 className="text-slate-900">Recent Activity</h2>
-          <span className="text-sm text-slate-400">
+      <div className="bg-surface rounded-3xl border border-fg/5 overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-fg/5">
+          <h2 className="text-lg font-medium text-fg">Recent Activity</h2>
+          <span className="text-xs text-muted bg-fg/5 border border-fg/10 px-3 py-1 rounded-full">
             {activities.length} events
           </span>
         </div>
         {activities.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 px-6">
-            <div className="size-12 bg-slate-100 rounded-xl flex items-center justify-center mb-3">
-              <ActivityIcon className="size-6 text-slate-400" />
+            <div className="size-12 bg-fg/5 border border-fg/10 rounded-xl flex items-center justify-center mb-3">
+              <ActivityIcon className="size-6 text-muted" />
             </div>
-            <p className="text-slate-500">No activity yet</p>
-            <p className="text-slate-400 text-sm mt-1">
+            <p className="text-fg/80">No activity yet</p>
+            <p className="text-muted text-sm mt-1">
               Connect accounts and schedule posts to see events here.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-50">
+          <div className="divide-y divide-fg/5">
             {activities.map((activity) => (
               <div
                 key={activity._id}
-                className="flex items-start gap-4 px-6 py-4 hover:bg-slate-50/50 transition-colors"
+                className="flex items-start gap-4 px-6 py-4 hover:bg-fg/[0.03] transition-colors"
               >
-                <div className="size-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-zinc-100 text-zinc-600">
+                <div className="size-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-fg/5 border border-fg/10 text-fg">
                   <SendIcon className="size-4" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600">
+                    <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-success/10 text-success">
                       Published
                     </span>
-                    <span className="text-xs text-slate-400 shrink-0">
+                    <span className="text-xs text-muted shrink-0">
                       {new Date(activity.createdAt).toLocaleString()}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-fg/80">
                     {activity.description}
                   </p>
                 </div>
