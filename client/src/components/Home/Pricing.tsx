@@ -33,46 +33,55 @@ const pricingPlans = [
 
 export default function Pricing() {
     return (
-        <section id="pricing" className="py-24 bg-white">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <section id="pricing" className="py-24 md:py-32">
+            <div className="max-w-7xl mx-auto px-6 md:px-12">
                 <div className="text-center mb-16">
-                    <div className="mb-6 inline-flex items-center gap-1.5 bg-red-500/10 border border-red-500/15 text-red-500 text-[11px] font-medium tracking-[0.06em] uppercase px-3.5 py-1.5 rounded-full">
+                    <div className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-accent uppercase tracking-widest">
                         <CircleCheckBigIcon className="size-3" />
                         Simple pricing
                     </div>
-                    <h2 className="font-serif font-medium text-4xl sm:text-5xl leading-tight text-gray-900">
+                    <h2 className="text-3xl md:text-5xl font-medium tracking-tight leading-tight text-fg">
                         Plans for every stage
                         <br />
-                        <span className="text-red-400 italic">of growth</span>
+                        <span className="font-serif italic text-fg/50">of growth</span>
                     </h2>
-                    <p className="mt-5 text-gray-500 max-w-md mx-auto">Start free, upgrade when you're ready. Cancel anytime — no hidden fees.</p>
+                    <p className="mt-5 text-muted max-w-md mx-auto">Start free, upgrade when you're ready. Cancel anytime — no hidden fees.</p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
                     {pricingPlans.map((plan) => (
-                        <div key={plan.name} className={`rounded-2xl border p-7 flex flex-col gap-6 relative ${plan.highlight ? "bg-red-500 text-white border-red-400 shadow-2xl shadow-red-100" : "bg-white text-slate-900 border-slate-200"}`}>
-                            {plan.highlight && <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-full">Most Popular</div>}
+                        <div
+                            key={plan.name}
+                            className={`rounded-3xl border p-8 flex flex-col gap-6 relative overflow-hidden ${plan.highlight ? "border-fg/10 bg-linear-to-b from-fg/5 to-background shadow-2xl" : "border-fg/5 bg-surface card-hover transition-all"}`}
+                        >
+                            {plan.highlight && <div className="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-accent to-transparent" />}
                             <div>
-                                <div className={`text-sm font-semibold mb-1 ${plan.highlight ? "text-red-100" : "text-red-500"}`}>{plan.name}</div>
-                                <div className="flex items-end gap-1">
-                                    <span className="text-4xl font-bold">{plan.price}</span>
-                                    <span className={`text-sm mb-1.5 ${plan.highlight ? "text-red-200" : "text-slate-400"}`}>{plan.period}</span>
+                                <div className="flex items-center gap-2 mb-1">
+                                    <span className={`text-sm font-medium ${plan.highlight ? "text-fg" : "text-muted"}`}>{plan.name}</span>
+                                    {plan.highlight && <span className="text-[10px] bg-inverse text-inverse-fg px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Most Popular</span>}
                                 </div>
-                                <p className={`text-sm mt-2 leading-relaxed ${plan.highlight ? "text-red-100" : "text-slate-500"}`}>{plan.description}</p>
+                                <div className="flex items-end gap-1">
+                                    <span className="text-4xl font-medium tracking-tight text-fg">{plan.price}</span>
+                                    <span className="text-sm mb-1.5 text-muted">{plan.period}</span>
+                                </div>
+                                <p className="text-sm mt-2 leading-relaxed text-muted">{plan.description}</p>
                             </div>
 
-                            <ul className="space-y-2.5">
+                            <ul className="space-y-3">
                                 {plan.features.map((f) => (
-                                    <li key={f} className="flex items-center gap-2.5 text-sm">
-                                        <div className={`size-4 rounded-full flex items-center justify-center shrink-0 ${plan.highlight ? "bg-red-400" : "bg-red-50"}`}>
-                                            <CheckIcon className={`w-2.5 h-2.5 ${plan.highlight ? "text-white" : "text-red-500"}`} />
+                                    <li key={f} className="flex items-center gap-3 text-sm">
+                                        <div className={`size-4 rounded-full flex items-center justify-center shrink-0 ${plan.highlight ? "bg-accent/20" : "bg-fg/10"}`}>
+                                            <CheckIcon className={`size-2.5 ${plan.highlight ? "text-accent" : "text-fg/60"}`} />
                                         </div>
-                                        <span className={plan.highlight ? "text-red-50" : "text-slate-600"}>{f}</span>
+                                        <span className={plan.highlight ? "text-fg" : "text-fg/70"}>{f}</span>
                                     </li>
                                 ))}
                             </ul>
 
-                            <Link to="/#" className={`mt-auto text-center font-semibold text-sm px-6 py-3 rounded-full ${plan.highlight ? "bg-white text-red-500 hover:bg-red-50" : "bg-red-500 text-white hover:bg-red-600"}`}>
+                            <Link
+                                to="/#"
+                                className={`mt-auto text-center font-semibold text-sm px-6 py-3.5 rounded-full transition-all ${plan.highlight ? "bg-inverse text-inverse-fg hover:opacity-85" : "text-fg border border-fg/10 hover:border-fg/20 hover:bg-fg/5"}`}
+                            >
                                 {plan.cta}
                             </Link>
                         </div>

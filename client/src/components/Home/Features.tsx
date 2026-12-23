@@ -5,69 +5,72 @@ const features = [
         icon: CalendarDaysIcon,
         title: "Smart Scheduling",
         description: "Queue posts across all platforms with a single click. Set it once and let us handle the rest.",
-        color: "bg-red-50 text-red-500",
+        span: "md:col-span-2",
     },
     {
         icon: Wand2Icon,
         title: "AI Content Generator",
         description: "Generate on-brand captions and stunning images with our built-in AI. Never stare at a blank page again.",
-        color: "bg-red-50 text-red-500",
+        span: "",
     },
 
     {
         icon: BarChart3Icon,
         title: "Activity Dashboard",
         description: "Get a bird's eye view of all published posts, scheduled content, and engagement activity in one place.",
-        color: "bg-red-50 text-red-500",
+        span: "",
     },
     {
         icon: Share2Icon,
         title: "Multi-Platform",
         description: "Connect Twitter, LinkedIn, Facebook, and Instagram. Post everywhere from one unified workspace.",
-        color: "bg-red-50 text-red-500",
+        span: "md:col-span-2",
     },
     {
         icon: ZapIcon,
         title: "Instant Publishing",
         description: "Need to go live now? Publish immediately or schedule for peak engagement times with full timezone support.",
-        color: "bg-red-50 text-red-500",
+        span: "md:col-span-2",
     },
     {
         icon: HashIcon,
         title: "Hashtag Suggestions",
         description: "Get AI-powered hashtag suggestions to reach a wider audience.",
-        color: "bg-red-50 text-red-500",
+        span: "",
     },
 ];
 
 export default function Features() {
     return (
-        <section id="features" className="py-24 bg-slate-50">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6">
-                <div className="text-center mb-16">
-                    <div className="mb-6 inline-flex items-center gap-1.5 bg-red-500/10 border border-red-500/15 text-red-500 text-[11px] font-medium tracking-[0.06em] uppercase px-3.5 py-1.5 rounded-full">
-                        <ZapIcon className="size-3" />
-                        Everything you need
-                    </div>
-                    <h2 className="font-serif text-4xl sm:text-5xl font-medium leading-tight text-gray-900">
-                        Automate your entire
-                        <br />
-                        <span className="text-red-400 italic">social media workflow</span>
-                    </h2>
-                    <p className="mt-5 text-gray-500 max-w-xl mx-auto leading-relaxed">From content creation to scheduling — Scheduler handles it all so you can focus on what matters most.</p>
+        <section id="features" className="py-24 md:py-32 px-6 md:px-12 max-w-7xl mx-auto">
+            <div className="mb-16 text-center">
+                <div className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-accent uppercase tracking-widest">
+                    <ZapIcon className="size-3" />
+                    Everything you need
                 </div>
+                <h2 className="text-3xl md:text-5xl font-medium tracking-tight leading-tight text-fg">
+                    Automate your entire
+                    <br />
+                    <span className="font-serif italic text-fg/50">social media workflow</span>
+                </h2>
+                <p className="mt-5 text-muted max-w-xl mx-auto leading-relaxed">From content creation to scheduling — Scheduler handles it all so you can focus on what matters most.</p>
+            </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {features.map((f) => (
-                        <div key={f.title} className="bg-white rounded-2xl border border-slate-100 p-6 hover:border-slate-200 hover:shadow-md hover:shadow-slate-100 group">
-                            <div className={`size-10 rounded-xl flex items-center justify-center mb-4 ${f.color}`}>
-                                <f.icon className="size-5" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[240px]">
+                {features.map((f) => (
+                    <div key={f.title} className={`relative group overflow-hidden rounded-3xl bg-surface border border-fg/5 card-hover transition-all duration-300 ${f.span}`}>
+                        <div className="absolute inset-0 bg-linear-to-br from-fg/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <div className="p-8 h-full flex flex-col justify-between relative z-10">
+                            <div className="size-12 rounded-xl bg-fg/5 border border-fg/10 flex items-center justify-center text-fg">
+                                <f.icon className="size-6" />
                             </div>
-                            <h3 className=" text-slate-900 mb-2">{f.title}</h3>
-                            <p className="text-sm text-slate-500/90 leading-relaxed">{f.description}</p>
+                            <div>
+                                <h3 className="text-xl font-medium text-fg mb-2">{f.title}</h3>
+                                <p className="text-sm text-muted leading-relaxed max-w-md">{f.description}</p>
+                            </div>
                         </div>
-                    ))}
-                </div>
+                    </div>
+                ))}
             </div>
         </section>
     );
