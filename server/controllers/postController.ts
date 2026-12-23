@@ -1,51 +1,9 @@
 import { Response } from "express";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
-import { GoogleGenAI } from "@google/genai";
 import axios from "axios";
 import { cloudinary } from "../config/cloudinary.js";
 import { Generation } from "../models/Generation.js";
 import { Post } from "../models/Post.js";
-
-// Helper to poll Leonardo.ai
-const pollLeonardoJob = async (
-  generationId: string,
-  apiKey: string,
-): Promise<string> => {
-  const maxRetries = 20;
-  const delay = 5000;
-
-  for (let i = 0; i < maxRetries; i++) {
-    try {
-      const response = await axios.get(
-        `https://cloud.leonardo.ai/api/rest/v1/generations/{generationid}`,
-        {
-          headers: {
-            accept: "application/json",
-            authorization: `Bearer ${apiKey}`,
-          },
-        },
-      );
-
-      const generation = response.data.generations_by_pk;
-      if (generation.status === "COMPLETE") {
-        if (
-          generation.generated_images &&
-          generation.generated_images.length > 0
-        ) {
-          return generation.generated_images[0].url;
-        }
-        throw new Error("Generation complete but no image found.");
-      }
-      if (generation.status === "FAILED") {
-        throw new Error("Leonardo.ai generation failed.");
-      }
-    } catch (err: any) {
-      console.error("Polling error:", err?.response?.data || err.message);
-    }
-    await new Promise((resolve) => setTimeout(resolve, delay));
-  }
-  throw new Error("Leonardo.ai generation failed.");
-};
 
 // Generate post
 // POST /api/posts/generate
@@ -54,84 +12,112 @@ export const generatePost = async (
   res: Response,
 ): Promise<void> => {
   try {
-    const { prompt, tone, generateImage } = req.body;
+    const { prompt, tone, generateImage, history = [] } = req.body;
+    if (!prompt?.trim()) {
+      res.status(400).json({ message: "Prompt is required." });
+      return;
+    }
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
       res.status(400).json({
         message:
-          "Gemini API Key is missing. Please add it to your server/.env file.",
+          "Groq API Key is missing. Please add it to your server/.env file.",
       });
       return;
     }
 
-    const ai = new GoogleGenAI({ apiKey });
-
     // Generate Text
-    // Generate Text
-    const textResponse = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: `Generate a social media post based on this prompt: "${prompt}".
-      Tone: ${tone}.
-      Include relevant hashtags.
-      Format the response as JSON with "content" and "imagePrompt" fields.
+    const textResponse = await axios.post(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        model: "openai/gpt-oss-120b",
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content: `You are a social media copywriter. Write social media posts from the user's ideas and revise them when the user asks for changes.
+      Always reply with the complete post (never just the changed part), including relevant hashtags.
+      Format every response as JSON with "content" and "imagePrompt" fields.
       The "imagePrompt" should be a highly descriptive prompt for an image generator that complements the post.`,
-    });
+          },
+          ...(Array.isArray(history) ? history : [])
+            .filter(
+              (m: any) =>
+                ["user", "assistant"].includes(m?.role) &&
+                typeof m.content === "string",
+            )
+            .slice(-20)
+            .map((m: any) => ({
+              role: m.role,
+              content:
+                m.role === "assistant"
+                  ? JSON.stringify({ content: m.content })
+                  : m.content,
+            })),
+          {
+            role: "user",
+            content: `${prompt}\n\nTone: ${tone}.`,
+          },
+        ],
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+      },
+    );
 
+    const rawText: string =
+      textResponse.data.choices?.[0]?.message?.content || "";
     let content = "";
     let imagePrompt = prompt;
 
     try {
-      const rawText = textResponse.text || "";
-      const jsonMatch = rawText.match(/\{[\s\s]*\}/);
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
       const data = jsonMatch
         ? JSON.parse(jsonMatch[0])
         : { content: rawText, imagePrompt: prompt };
       content = data.content;
-      imagePrompt = data.imagePrompt;
+      imagePrompt = data.imagePrompt || prompt;
     } catch (e) {
-      content = textResponse.text || "";
+      content = rawText;
     }
 
     let mediaUrl = "";
-    if (generateImage) {
+    let imageError = "";
+    if (generateImage === true) {
       try {
-        const leonardoKey = process.env.LEONARDO_API_KEY;
-        if (leonardoKey) {
-          // Use Leonardo.ai fbr image generation
-          const leoResponse = await axios.post(
-            "https://cloud.leonardo.ai/api/rest/v2/generations",
+        // Pollinations.ai is free and needs no API key (limit: 1 image per 45s per network)
+        const fetchImage = () =>
+          axios.get(
+            `https://image.pollinations.ai/prompt/${encodeURIComponent(imagePrompt.slice(0, 800))}`,
             {
-              public: false,
-              model: "gpt-image-2",
-              parameters: {
-                quality: "LOW",
-                prompt: imagePrompt,
-                quantity: 1,
-                width: 1024,
-                height: 1024,
-                prompt_enhance: "OFF",
-              },
-            },
-            {
-              headers: {
-                accept: "application/json",
-                authorization: `Bearer ${leonardoKey}`,
-                "content-type": "application/json",
-              },
+              params: { width: 1024, height: 1024, nologo: true },
+              responseType: "arraybuffer",
+              timeout: 90000,
             },
           );
-          const generationId = leoResponse.data.generate.generationId;
-          const tempUrl = await pollLeonardoJob(generationId, leonardoKey);
+        const imageResponse = await fetchImage().catch((err) => {
+          if (err?.response?.status !== 503) throw err;
+          return new Promise((r) => setTimeout(r, 3000)).then(fetchImage);
+        });
 
-          // Upload to Cloudinary for persistence
-          const uploadResult = await cloudinary.uploader.upload(tempUrl, {
-            folder: "ai-generations",
-          });
-          mediaUrl = uploadResult.secure_url;
-        }
+        // Upload to Cloudinary for persistence
+        const base64 = Buffer.from(imageResponse.data).toString("base64");
+        const uploadResult = await cloudinary.uploader.upload(
+          `data:${imageResponse.headers["content-type"] || "image/jpeg"};base64,${base64}`,
+          { folder: "ai-generations" },
+        );
+        mediaUrl = uploadResult.secure_url;
       } catch (err: any) {
-        console.error("Image generation failed:", err);
+        console.error("Image generation failed:", err?.message || err);
+        imageError = [402, 429].includes(err?.response?.status)
+          ? "Free image limit reached (1 image every 45 seconds). Please wait a moment and try again."
+          : err?.http_code === 403
+            ? "Image was created, but Cloudinary refused the upload: your Cloudinary API key has no upload permission."
+            : "Image generation failed. Please try again.";
       }
     }
 
@@ -144,7 +130,7 @@ export const generatePost = async (
       mediaType: mediaUrl ? "image" : undefined,
       tone,
     });
-    res.json(generation);
+    res.json({ ...generation.toObject(), imageError });
   } catch (error: any) {
     res.status(500).json({ message: error?.message || "Server error" });
   }
