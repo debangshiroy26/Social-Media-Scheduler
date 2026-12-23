@@ -1,7 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
 import axios from "axios";
-import { cloudinary } from "../config/cloudinary.js";
+import { saveMedia } from "../config/storage.js";
 import { Generation } from "../models/Generation.js";
 import { Post } from "../models/Post.js";
 
@@ -104,20 +104,16 @@ export const generatePost = async (
           return new Promise((r) => setTimeout(r, 3000)).then(fetchImage);
         });
 
-        // Upload to Cloudinary for persistence
-        const base64 = Buffer.from(imageResponse.data).toString("base64");
-        const uploadResult = await cloudinary.uploader.upload(
-          `data:${imageResponse.headers["content-type"] || "image/jpeg"};base64,${base64}`,
-          { folder: "ai-generations" },
+        // Save the image on the server
+        const mimeType = String(
+          imageResponse.headers["content-type"] || "image/jpeg",
         );
-        mediaUrl = uploadResult.secure_url;
+        mediaUrl = await saveMedia(Buffer.from(imageResponse.data), mimeType);
       } catch (err: any) {
         console.error("Image generation failed:", err?.message || err);
         imageError = [402, 429].includes(err?.response?.status)
           ? "Free image limit reached (1 image every 45 seconds). Please wait a moment and try again."
-          : err?.http_code === 403
-            ? "Image was created, but Cloudinary refused the upload: your Cloudinary API key has no upload permission."
-            : "Image generation failed. Please try again.";
+          : "Image generation failed. Please try again.";
       }
     }
 
@@ -189,21 +185,8 @@ export const schedulePost = async (
     let mediaType: "image" | "video" | undefined = req.body.mediaType;
 
     if (req.file) {
-      const result = await new Promise<any>((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          {
-            resource_type: "auto",
-            folder: "social-scheduler",
-          },
-          (error, result) => {
-            if (error) reject(error);
-            else resolve(result);
-          },
-        );
-        stream.end(req.file!.buffer);
-      });
-      mediaUrl = result.secure_url;
-      mediaType = result.resource_type === "video" ? "video" : "image";
+      mediaUrl = await saveMedia(req.file.buffer, req.file.mimetype);
+      mediaType = req.file.mimetype.startsWith("video") ? "video" : "image";
     }
 
     const post = await Post.create({

@@ -31,14 +31,9 @@ export default function Navbar() {
                             Go to Dashboard <ArrowRightIcon className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
                         </Link>
                     ) : (
-                        <>
-                            <Link to="/login" className="text-xs font-medium text-muted hover:text-fg transition-colors hidden sm:block">
-                                Sign In
-                            </Link>
-                            <Link to="/login" className="flex items-center gap-2 bg-fg/10 hover:bg-fg/20 border border-fg/5 px-4 py-2 rounded-full text-xs font-medium text-fg transition-all group">
-                                Get Started <ArrowRightIcon className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
-                            </Link>
-                        </>
+                        <Link to="/login" className="flex items-center gap-2 bg-fg/10 hover:bg-fg/20 border border-fg/5 px-4 py-2 rounded-full text-xs font-medium text-fg transition-all group">
+                            Get Started <ArrowRightIcon className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        </Link>
                     )}
                 </div>
             </div>

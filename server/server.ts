@@ -8,6 +8,7 @@ import accountRouter from "./routes/accountRoutes.js";
 import postRouter from "./routes/postRoutes.js";
 import activityRouter from "./routes/activityRoutes.js";
 import { initScheduler } from "./services/schedulerService.js";
+import { uploadsDir } from "./config/storage.js";
 
 const app = express();
 
@@ -17,6 +18,7 @@ await connectDB();
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use("/uploads", express.static(uploadsDir));
 
 const port = process.env.PORT || 3001;
 
