@@ -1,0 +1,111 @@
+import cron from "node-cron";
+import { Post } from "../models/Post.js";
+import { Account } from "../models/Account.js";
+import zernio from "../config/zernio.js";
+import { ActivityLog } from "../models/ActivityLog.js";
+
+const PLATFORM_ALIASES: Record<string, string> = {
+  facebook_page: "facebook",
+  linkedin_page: "linkedin",
+  instagram_business: "instagram",
+};
+
+const normalizePlatform = (platform: string): string =>
+  PLATFORM_ALIASES[platform] || platform;
+
+let running = false;
+export const initScheduler = () => {
+  cron.schedule("* * * * *", async () => {
+    if (running) return;
+    running = true;
+    try {
+      const now = new Date();
+      const postsToPublish = await Post.find({
+        status: "scheduled",
+        scheduledFor: { $lte: now },
+      });
+      for (const post of postsToPublish) {
+        try {
+          const normalizedPlatforms = post.platforms.map(normalizePlatform);
+          const accounts = await Account.find({
+            user: post.user,
+            platform: { $in: normalizedPlatforms },
+            status: "connected",
+            zernioAccountId: { $exists: true },
+          });
+
+          if (unresolvedPlatforms.length > 0) {
+            console.error(
+              `Cannot publish post ${post._id}; unresolved connected Zernio account(s) for: ${unresolvedPlatforms.join(", ")}`,
+            );
+            post.status = "failed";
+            await post.save();
+            continue;
+          }
+
+          const zernioPlatforms = accounts.map((acc) => ({
+            tform: normalizePlatform(acc.platform) as any,
+            accountId: acc.zernioAccountId!,
+          }));
+
+          const payload = {
+            content: post.content,
+            publishNow: true,
+            ...(post.mediaUrl
+              ? {
+                  mediaItems: [
+                    { type: post.mediaType || "image", url: post.mediaUrl },
+                  ],
+                }
+              : {}),
+            platforms: zernioPlatforms,
+          };
+          console.log(
+            `Publishing post ${post._id} to Zernio with media: ${post.mediaUrl || "none"}`,
+          );
+
+          const response = await zernio.posts.createPost({
+            body: payload,
+          });
+
+          const publishedPost = (response.data as any)?.post || response.data;
+
+          if (!publishedPost) {
+            throw new Error("Failed to get post object from Zernio response");
+          }
+
+          console.log(
+            `Zernio post created: ${publishedPost._id || publishedPost.id}`,
+          );
+
+          post.status = "published";
+          await post.save();
+
+          await ActivityLog.create({
+            user: post.user,
+            actionType: "POST_PUBLISHED",
+            description: `Published post to ${accounts.map((a) => a.platform).join(", ")}`,
+            relatedPost: post._id,
+          });
+        } catch (err: any) {
+          console.error(
+            `Failed to publish post ${post._id} :`,
+            err?.response?.data || err?.message,
+          );
+          post.status = "failed";
+          await post.save();
+        }
+      }
+      if (postsToPublish.length > 0) {
+        console.log(
+          `Evaluated ${postsToPublish.length} posts at ${now.toISOString()}`,
+        );
+      }
+    } catch (error) {
+      console.error("Error in scheduler:", error);
+    } finally {
+      running = false;
+    }
+  });
+  console.log("Scheduler service initialized.");
+};
