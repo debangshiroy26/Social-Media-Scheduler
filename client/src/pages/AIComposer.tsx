@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PLATFORMS } from "../assets/assets";
 import { api } from "../api";
+import SongRecommendations, {
+  SavedSong,
+  type Song,
+} from "../components/SongRecommendations";
+import { preloadSpotifyPlayer } from "../spotifyPlayer";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -19,6 +24,10 @@ type ChatMessage = {
   content: string;
   mediaUrl?: string;
   imageError?: string;
+  songs?: Song[];
+  prompt?: string;
+  tone?: string;
+  generationId?: string | null;
 };
 
 const AIComposer = () => {
@@ -28,6 +37,7 @@ const AIComposer = () => {
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [generations, setGenerations] = useState<any[]>([]);
+  const [lastGenerationId, setLastGenerationId] = useState<string | null>(null);
   const threadRef = useRef<HTMLDivElement>(null);
 
   //Scheduling state
@@ -49,6 +59,7 @@ const AIComposer = () => {
 
   useEffect(() => {
     fetchGenerations();
+    preloadSpotifyPlayer();
   }, []);
 
   useEffect(() => {
@@ -69,7 +80,7 @@ const AIComposer = () => {
     setPrompt("");
     setMessages((prev) => [...prev, { role: "user", content: text }]);
     try {
-      const { imageError, ...generation } = await api("/api/posts/generate", {
+      const reply = await api("/api/posts/generate", {
         method: "POST",
         body: {
           prompt: text,
@@ -78,6 +89,33 @@ const AIComposer = () => {
           history: messages.map(({ role, content }) => ({ role, content })),
         },
       });
+
+      // Song requests are shown in the chat and only saved when the user picks songs
+      if (reply.songRequest) {
+        const generationId = reply._id || lastGenerationId;
+        if (reply._id) {
+          setLastGenerationId(reply._id);
+          const { songs, songRequest, query, songError, imageError, ...generation } =
+            reply;
+          setGenerations((prev) => [generation, ...prev]);
+        }
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: reply.content,
+            mediaUrl: reply.mediaUrl,
+            imageError: reply.imageError,
+            songs: reply.songs,
+            prompt: text,
+            tone,
+            generationId,
+          },
+        ]);
+        return;
+      }
+
+      const { imageError, ...generation } = reply;
       setMessages((prev) => [
         ...prev,
         {
@@ -87,6 +125,7 @@ const AIComposer = () => {
           imageError,
         },
       ]);
+      setLastGenerationId(generation._id);
       setGenerations((prev) => [generation, ...prev]);
     } catch (err: any) {
       setMessages((prev) => prev.slice(0, -1));
@@ -101,6 +140,7 @@ const AIComposer = () => {
     setMessages([]);
     setPrompt("");
     setError("");
+    setLastGenerationId(null);
   };
 
   const handleSchedule = async () => {
@@ -139,7 +179,7 @@ const AIComposer = () => {
             </div>
             <div
               ref={threadRef}
-              className="max-h-[28rem] overflow-y-auto p-5 space-y-4"
+              className="max-h-[36rem] overflow-y-auto p-5 space-y-4"
             >
               {messages.map((m, i) =>
                 m.role === "user" ? (
@@ -153,15 +193,30 @@ const AIComposer = () => {
                     <div className="size-8 shrink-0 rounded-full bg-accent/15 border border-accent/20 text-accent flex items-center justify-center">
                       <Wand2Icon className="size-4" />
                     </div>
-                    <div className="max-w-[80%] bg-surface-highlight border border-fg/5 rounded-2xl rounded-tl-sm px-4 py-3 space-y-3">
-                      <p className="text-sm text-fg/90 leading-relaxed whitespace-pre-wrap">
-                        {m.content}
-                      </p>
+                    <div
+                      className={`${m.songs?.length ? "w-full" : "max-w-[80%]"} bg-surface-highlight border border-fg/5 rounded-2xl rounded-tl-sm px-4 py-3 space-y-3`}
+                    >
                       {m.mediaUrl && (
                         <img
                           src={m.mediaUrl}
                           alt="AI generated"
-                          className="w-full rounded-xl border border-fg/10"
+                          className="w-56 max-w-full aspect-square object-cover rounded-xl border border-fg/10"
+                        />
+                      )}
+                      <p className="text-sm text-fg/90 leading-relaxed whitespace-pre-wrap">
+                        {m.content}
+                      </p>
+                      {!!m.songs?.length && (
+                        <SongRecommendations
+                          songs={m.songs}
+                          generationId={m.generationId}
+                          onSaved={(generation) =>
+                            setGenerations((prev) =>
+                              prev.map((g) =>
+                                g._id === generation._id ? generation : g,
+                              ),
+                            )
+                          }
                         />
                       )}
                       {m.imageError && (
@@ -193,7 +248,7 @@ const AIComposer = () => {
             placeholder={
               messages.length
                 ? "Ask for changes...(e.g. Make it shorter and add a call to action)"
-                : "Share your idea...(e.g. A post about the launch of our new eco-friendly coffee beans)"
+                : "Share your idea...(e.g. A post about the launch of our new eco-friendly coffee beans). You can also ask for song recommendations."
             }
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -298,6 +353,13 @@ const AIComposer = () => {
                     />
                   </div>
                 )}
+                {!!gen.songs?.length && (
+                  <div className="space-y-2">
+                    {gen.songs.map((s: Song) => (
+                      <SavedSong key={s.id} song={s} />
+                    ))}
+                  </div>
+                )}
                 <div className="flex items-center gap-2 pt-2">
                   <button
                     onClick={() => setActiveScheduler(gen)}
@@ -376,6 +438,13 @@ const AIComposer = () => {
                       {activeScheduler.content}
                     </p>
                   </div>
+                  {!!activeScheduler.songs?.length && (
+                    <div className="space-y-2">
+                      {activeScheduler.songs.map((s: Song) => (
+                        <SavedSong key={s.id} song={s} />
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Options */}

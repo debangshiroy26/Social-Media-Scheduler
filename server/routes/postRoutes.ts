@@ -4,6 +4,7 @@ import {
   generatePost,
   getGenerations,
   getPosts,
+  saveSongs,
   schedulePost,
 } from "../controllers/postController.js";
 import { upload } from "../config/multer.js";
@@ -12,6 +13,7 @@ const postRouter = express.Router();
 
 postRouter.get("/", protect, getPosts);
 postRouter.get("/generations", protect, getGenerations);
+postRouter.post("/generations/songs", protect, saveSongs);
 postRouter.post("/", protect, upload.single("media"), schedulePost);
 postRouter.post("/generate", protect, generatePost);
 

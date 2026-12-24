@@ -2,6 +2,7 @@ import { Response } from "express";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
 import axios from "axios";
 import { saveMedia } from "../config/storage.js";
+import { searchSpotifyTracks } from "../config/spotify.js";
 import { Generation } from "../models/Generation.js";
 import { Post } from "../models/Post.js";
 
@@ -25,6 +26,70 @@ export const generatePost = async (
           "Groq API Key is missing. Please add it to your server/.env file.",
       });
       return;
+    }
+
+    // Song recommendations: when the user asks for songs, search Spotify
+    // using keywords from the conversation so far. Nothing is saved yet.
+    let songQuery = "";
+    if (/\b(songs?|music|tracks?|playlist)\b/i.test(prompt)) {
+      const keywordResponse = await axios.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          model: "openai/gpt-oss-120b",
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content: `The user is chatting with a social media post writer.
+        "wantsSongs": true only if this message asks for song or music recommendations.
+        "wantsPost": true if this same message also asks for a social media post, caption, or new post idea to be written. A message can want both.
+        "wantsPost" is false when they only ask for songs for a post that already exists in the conversation.
+        "query": 2 to 5 song-search keywords (mood, genre, topic) taken from the whole conversation.
+        Reply only as JSON: {"wantsSongs": boolean, "wantsPost": boolean, "query": string}`,
+            },
+            ...(Array.isArray(history) ? history : [])
+              .filter((m: any) => typeof m?.content === "string")
+              .slice(-10)
+              .map((m: any) => ({ role: m.role, content: m.content })),
+            { role: "user", content: prompt },
+          ],
+        },
+        { headers: { Authorization: `Bearer ${apiKey}` } },
+      );
+      let intent: any = {};
+      try {
+        intent = JSON.parse(
+          keywordResponse.data.choices?.[0]?.message?.content || "{}",
+        );
+      } catch (e) {
+        intent = {};
+      }
+
+      if (intent.wantsSongs && intent.wantsPost) {
+        songQuery = String(intent.query || prompt).slice(0, 100);
+      } else if (intent.wantsSongs) {
+        const query = String(intent.query || prompt).slice(0, 100);
+        let songs: any[] = [];
+        try {
+          songs = await searchSpotifyTracks(query, 10);
+        } catch (err: any) {
+          res.status(502).json({
+            message: err?.message?.startsWith("Spotify credentials")
+              ? err.message
+              : "Could not fetch songs from Spotify. Please try again.",
+          });
+          return;
+        }
+        res.json({
+          songRequest: true,
+          query,
+          songs,
+          content: songs.length
+            ? `Here are ${songs.length} songs for "${query}". Choose a 30-second part, then save the ones you like.`
+            : `I couldn't find songs for "${query}". Try describing the mood differently.`,
+        });
+        return;
+      }
     }
 
     // Generate Text
@@ -126,7 +191,55 @@ export const generatePost = async (
       mediaType: mediaUrl ? "image" : undefined,
       tone,
     });
-    res.json({ ...generation.toObject(), imageError });
+    let songs: any[] = [];
+    let songError = "";
+    if (songQuery) {
+      try {
+        songs = await searchSpotifyTracks(songQuery, 10);
+      } catch (err: any) {
+        songError = err?.message?.startsWith("Spotify credentials")
+          ? err.message
+          : "Could not fetch songs from Spotify. Please try again.";
+      }
+    }
+    res.json({
+      ...generation.toObject(),
+      imageError,
+      ...(songQuery && { songRequest: true, songs, query: songQuery, songError }),
+    });
+  } catch (error: any) {
+    res.status(500).json({ message: error?.message || "Server error" });
+  }
+};
+
+// Attach selected songs to an existing post generation
+// POST /api/posts/generations/songs
+export const saveSongs = async (
+  req: AuthRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const { generationId, songs } = req.body;
+    if (!Array.isArray(songs) || songs.length === 0) {
+      res.status(400).json({ message: "Select at least one song." });
+      return;
+    }
+    const generation = await Generation.findOne({
+      _id: generationId,
+      user: req.user._id,
+    });
+    if (!generation) {
+      res.status(404).json({
+        message: "Generate a post first, then save songs onto it.",
+      });
+      return;
+    }
+    const updated = await Generation.findOneAndUpdate(
+      { _id: generationId, user: req.user._id },
+      { songs },
+      { new: true },
+    );
+    res.json(updated);
   } catch (error: any) {
     res.status(500).json({ message: error?.message || "Server error" });
   }
