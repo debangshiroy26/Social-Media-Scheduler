@@ -4,8 +4,20 @@ import { Account } from "../models/Account.js";
 import zernio from "../config/zernio.js";
 import { ActivityLog } from "../models/ActivityLog.js";
 
+const PLATFORM_ALIASES: Record<string, string> = {
+  facebook_page: "facebook",
+  linkedin_page: "linkedin",
+  instagram_business: "instagram",
+};
+
+const normalizePlatform = (platform: string): string =>
+  PLATFORM_ALIASES[platform] || platform;
+
+let running = false;
 export const initScheduler = () => {
   cron.schedule("* * * * *", async () => {
+    if (running) return;
+    running = true;
     try {
       const now = new Date();
       const postsToPublish = await Post.find({
@@ -14,21 +26,25 @@ export const initScheduler = () => {
       });
       for (const post of postsToPublish) {
         try {
+          const normalizedPlatforms = post.platforms.map(normalizePlatform);
           const accounts = await Account.find({
             user: post.user,
-            platform: { $in: post.platforms },
+            platform: { $in: normalizedPlatforms },
             status: "connected",
             zernioAccountId: { $exists: true },
           });
 
-          if (accounts.length === 0) {
-            console.log(
-              `No connected Zernio accounts found for post ${post._id}`,
+          if (unresolvedPlatforms.length > 0) {
+            console.error(
+              `Cannot publish post ${post._id}; unresolved connected Zernio account(s) for: ${unresolvedPlatforms.join(", ")}`,
             );
+            post.status = "failed";
+            await post.save();
             continue;
           }
+
           const zernioPlatforms = accounts.map((acc) => ({
-            tform: acc.platform as any,
+            tform: normalizePlatform(acc.platform) as any,
             accountId: acc.zernioAccountId!,
           }));
 
@@ -87,6 +103,8 @@ export const initScheduler = () => {
       }
     } catch (error) {
       console.error("Error in scheduler:", error);
+    } finally {
+      running = false;
     }
   });
   console.log("Scheduler service initialized.");
