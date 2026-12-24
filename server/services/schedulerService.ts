@@ -26,12 +26,28 @@ export const initScheduler = () => {
       });
       for (const post of postsToPublish) {
         try {
-          const normalizedPlatforms = post.platforms.map(normalizePlatform);
+          const accountPlatformValues = Array.from(
+            new Set(
+              post.platforms.flatMap((platform) => [
+                platform,
+                normalizePlatform(platform),
+              ]),
+            ),
+          );
           const accounts = await Account.find({
             user: post.user,
-            platform: { $in: normalizedPlatforms },
+            platform: { $in: accountPlatformValues as any },
             status: "connected",
             zernioAccountId: { $exists: true },
+          });
+
+          const unresolvedPlatforms = post.platforms.filter((platform) => {
+            const normalizedPlatform = normalizePlatform(platform);
+            return !accounts.some(
+              (account) =>
+                account.platform === platform ||
+                normalizePlatform(account.platform) === normalizedPlatform,
+            );
           });
 
           if (unresolvedPlatforms.length > 0) {
