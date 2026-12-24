@@ -8,6 +8,20 @@ const generationSchema = new mongoose.Schema(
     mediaUrl: { type: String },
     mediaType: { type: String, enum: ["image", "video"] },
     tone: { type: String },
+    songs: [
+      {
+        _id: false,
+        id: String,
+        name: String,
+        artists: String,
+        album: String,
+        image: String,
+        url: String,
+        durationMs: Number,
+        startSec: Number,
+        previewUrl: String,
+      },
+    ],
   },
   { timestamps: true },
 );
