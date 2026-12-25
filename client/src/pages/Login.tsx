@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MailIcon, LockIcon, ArrowRightIcon, User2Icon } from "lucide-react";
 // import { api, setUser, type AuthUser } from "../api";
 import { ThemeToggle } from "../theme";
+import { useAuth } from "../context/AuthContext";
+import api from "../api/axios";
+import toast from "react-hot-toast";
 
 export default function Login() {
   const [loginState, setLoginState] = useState(true);
@@ -10,13 +13,33 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-//   const navigate = useNavigate();
+  const navigate = useNavigate();
+  const { login, user } = useAuth();
+
+  useEffect(() => {
+    if (user) navigate("/dashboard");
+  }, [user, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
+    try {
+      const { data } = await api.post(
+        `/api/auth/${loginState ? "login" : "register"}`,
+        {
+          name,
+          email,
+          password,
+        },
+      );
+      login(data, data.token);
+      navigate("/dashboard");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || error?.message);
+    } finally {
+      setLoading(false);
+    }
+
     // try {
     //     const user = await api<AuthUser>(loginState ? "/api/auth/login" : "/api/auth/register", {
     //         method: "POST",
@@ -98,8 +121,6 @@ export default function Login() {
                 />
               </div>
             </div>
-
-            {error && <p className="text-danger text-center">{error}</p>}
 
             <button
               type="submit"
