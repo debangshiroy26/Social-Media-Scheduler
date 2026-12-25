@@ -12,7 +12,9 @@ import {
   CalendarIcon,
   ClockIcon,
   HistoryIcon,
+  ImageIcon,
   Loader2Icon,
+  MusicIcon,
   RotateCcwIcon,
   TimerIcon,
   Wand2Icon,
@@ -38,6 +40,9 @@ const AIComposer = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [generations, setGenerations] = useState<any[]>([]);
   const [lastGenerationId, setLastGenerationId] = useState<string | null>(null);
+  const [recommendedSongs, setRecommendedSongs] = useState<Song[]>([]);
+  const [songModalOpen, setSongModalOpen] = useState(false);
+  const [songsError, setSongsError] = useState("");
   const threadRef = useRef<HTMLDivElement>(null);
 
   //Scheduling state
@@ -69,6 +74,20 @@ const AIComposer = () => {
     });
   }, [messages, loading]);
 
+  useEffect(() => {
+    if (!songModalOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [songModalOpen]);
+
+  const openSongModal = () => {
+    if (!lastGenerationId) return;
+    setSongModalOpen(true);
+  };
+
   const handleGenerate = async () => {
     const text = prompt.trim();
     if (!text) {
@@ -86,36 +105,33 @@ const AIComposer = () => {
           prompt: text,
           tone,
           generateImage,
+          generationId: lastGenerationId,
           history: messages.map(({ role, content }) => ({ role, content })),
         },
       });
 
-      // Song requests are shown in the chat and only saved when the user picks songs
-      if (reply.songRequest) {
-        const generationId = reply._id || lastGenerationId;
-        if (reply._id) {
-          setLastGenerationId(reply._id);
-          const { songs, songRequest, query, songError, imageError, ...generation } =
-            reply;
-          setGenerations((prev) => [generation, ...prev]);
-        }
+      // Songs are chosen from the music modal and saved onto the generated post
+      if (reply.songRequest && !reply._id) {
+        setRecommendedSongs(reply.songs || []);
+        setSongsError(reply.songError || "");
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-            content: reply.content,
-            mediaUrl: reply.mediaUrl,
-            imageError: reply.imageError,
-            songs: reply.songs,
+            content: lastGenerationId
+              ? "Song recommendations are ready. Open the music icon to choose them."
+              : "Generate a post first, then open the music icon to choose songs.",
             prompt: text,
             tone,
-            generationId,
+            generationId: lastGenerationId,
           },
         ]);
+        if (lastGenerationId) setSongModalOpen(true);
         return;
       }
 
-      const { imageError, ...generation } = reply;
+      const { songs, songError, imageError, songRequest, query, ...generation } =
+        reply;
       setMessages((prev) => [
         ...prev,
         {
@@ -126,7 +142,10 @@ const AIComposer = () => {
         },
       ]);
       setLastGenerationId(generation._id);
+      setRecommendedSongs(songs || []);
+      setSongsError(songError || "");
       setGenerations((prev) => [generation, ...prev]);
+      if (songRequest) setSongModalOpen(true);
     } catch (err: any) {
       setMessages((prev) => prev.slice(0, -1));
       setPrompt(text);
@@ -141,6 +160,9 @@ const AIComposer = () => {
     setPrompt("");
     setError("");
     setLastGenerationId(null);
+    setRecommendedSongs([]);
+    setSongModalOpen(false);
+    setSongsError("");
   };
 
   const handleSchedule = async () => {
@@ -193,9 +215,7 @@ const AIComposer = () => {
                     <div className="size-8 shrink-0 rounded-full bg-accent/15 border border-accent/20 text-accent flex items-center justify-center">
                       <Wand2Icon className="size-4" />
                     </div>
-                    <div
-                      className={`${m.songs?.length ? "w-full" : "max-w-[80%]"} bg-surface-highlight border border-fg/5 rounded-2xl rounded-tl-sm px-4 py-3 space-y-3`}
-                    >
+                    <div className="max-w-[80%] bg-surface-highlight border border-fg/5 rounded-2xl rounded-tl-sm px-4 py-3 space-y-3">
                       {m.mediaUrl && (
                         <img
                           src={m.mediaUrl}
@@ -206,19 +226,6 @@ const AIComposer = () => {
                       <p className="text-sm text-fg/90 leading-relaxed whitespace-pre-wrap">
                         {m.content}
                       </p>
-                      {!!m.songs?.length && (
-                        <SongRecommendations
-                          songs={m.songs}
-                          generationId={m.generationId}
-                          onSaved={(generation) =>
-                            setGenerations((prev) =>
-                              prev.map((g) =>
-                                g._id === generation._id ? generation : g,
-                              ),
-                            )
-                          }
-                        />
-                      )}
                       {m.imageError && (
                         <p className="text-xs text-warning">{m.imageError}</p>
                       )}
@@ -259,19 +266,36 @@ const AIComposer = () => {
               }
             }}
           />
-          <div className="absolute bottom-4 right-3 flex items-center gap-3 text-sm">
+          <div className="absolute bottom-4 right-3 flex items-center gap-2 text-sm">
             <button
+              type="button"
               onClick={() => setGenerateImage(!generateImage)}
-              className="flex items-center gap-3 bg-fg/5 border border-fg/10 text-fg/80 py-2 px-4 rounded-full"
+              title={generateImage ? "AI image on" : "AI image off"}
+              aria-pressed={generateImage}
+              className={`size-10 rounded-full border flex items-center justify-center transition ${
+                generateImage
+                  ? "bg-accent text-white border-accent"
+                  : "bg-fg/5 border-fg/10 text-fg/80 hover:border-fg/20 hover:text-fg"
+              }`}
             >
-              <span>AI Image</span>
-              <div
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none ${generateImage ? "bg-accent" : "bg-fg/15"}`}
-              >
-                <span
-                  className={`pointer-events-none size-4 transform translate-y-0.5 rounded-full bg-white transition ${generateImage ? "translate-x-4.5" : "translate-x-0.5"}`}
-                />
-              </div>
+              <ImageIcon className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={openSongModal}
+              disabled={!lastGenerationId}
+              title={
+                lastGenerationId
+                  ? "Recommended songs"
+                  : "Generate a post to see song recommendations"
+              }
+              className={`size-10 rounded-full border flex items-center justify-center transition ${
+                lastGenerationId
+                  ? "bg-fg/5 border-fg/10 text-fg/80 hover:border-fg/20 hover:text-fg"
+                  : "bg-fg/5 border-fg/10 text-muted opacity-40 cursor-not-allowed"
+              }`}
+            >
+              <MusicIcon className="size-4" />
             </button>
 
             <button
@@ -512,6 +536,51 @@ const AIComposer = () => {
                     Schedule Post
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {songModalOpen &&
+        lastGenerationId &&
+        createPortal(
+          <div
+            onClick={() => setSongModalOpen(false)}
+            className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-surface text-fg rounded-3xl shadow-2xl w-full max-w-xl border border-fg/10 overflow-hidden flex flex-col max-h-[min(640px,90vh)] animate-reveal"
+            >
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-fg/5">
+                <MusicIcon className="size-4 text-accent" />
+                <h3 className="font-medium tracking-tight">Recommended songs</h3>
+                <button
+                  onClick={() => setSongModalOpen(false)}
+                  className="ml-auto p-2 rounded-full hover:bg-fg/10 text-muted hover:text-fg transition-colors"
+                >
+                  <XIcon className="size-4" />
+                </button>
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5">
+                {recommendedSongs.length ? (
+                  <SongRecommendations
+                    songs={recommendedSongs}
+                    generationId={lastGenerationId}
+                    onSaved={(generation) =>
+                      setGenerations((prev) =>
+                        prev.map((g) =>
+                          g._id === generation._id ? generation : g,
+                        ),
+                      )
+                    }
+                  />
+                ) : (
+                  <p className="text-sm text-muted text-center py-16">
+                    {songsError || "No songs were found for this post."}
+                  </p>
+                )}
               </div>
             </div>
           </div>,

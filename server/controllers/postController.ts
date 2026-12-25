@@ -13,7 +13,7 @@ export const generatePost = async (
   res: Response,
 ): Promise<void> => {
   try {
-    const { prompt, tone, generateImage, history = [] } = req.body;
+    const { prompt, tone, generateImage, history = [], generationId } = req.body;
     if (!prompt?.trim()) {
       res.status(400).json({ message: "Prompt is required." });
       return;
@@ -68,7 +68,25 @@ export const generatePost = async (
       if (intent.wantsSongs && intent.wantsPost) {
         songQuery = String(intent.query || prompt).slice(0, 100);
       } else if (intent.wantsSongs) {
-        const query = String(intent.query || prompt).slice(0, 100);
+        if (!generationId) {
+          res.status(400).json({
+            message: "Generate a post first, then ask for song recommendations.",
+          });
+          return;
+        }
+        const existing = await Generation.findOne({
+          _id: generationId,
+          user: req.user._id,
+        });
+        if (!existing) {
+          res.status(404).json({
+            message: "Generate a post first, then ask for song recommendations.",
+          });
+          return;
+        }
+        const query = String(
+          intent.query || existing.prompt || prompt,
+        ).slice(0, 100);
         let songs: any[] = [];
         try {
           songs = await searchSpotifyTracks(query, 10);
@@ -191,21 +209,23 @@ export const generatePost = async (
       mediaType: mediaUrl ? "image" : undefined,
       tone,
     });
+    const query = String(songQuery || prompt).slice(0, 100);
     let songs: any[] = [];
     let songError = "";
-    if (songQuery) {
-      try {
-        songs = await searchSpotifyTracks(songQuery, 10);
-      } catch (err: any) {
-        songError = err?.message?.startsWith("Spotify credentials")
-          ? err.message
-          : "Could not fetch songs from Spotify. Please try again.";
-      }
+    try {
+      songs = await searchSpotifyTracks(query, 10);
+    } catch (err: any) {
+      songError = err?.message?.startsWith("Spotify credentials")
+        ? err.message
+        : "Could not fetch songs from Spotify. Please try again.";
     }
     res.json({
       ...generation.toObject(),
       imageError,
-      ...(songQuery && { songRequest: true, songs, query: songQuery, songError }),
+      songs,
+      query,
+      songError,
+      ...(songQuery && { songRequest: true }),
     });
   } catch (error: any) {
     res.status(500).json({ message: error?.message || "Server error" });
