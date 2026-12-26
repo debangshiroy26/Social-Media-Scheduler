@@ -9,7 +9,26 @@ import {
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 
+const getGreeting = () => {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) return "Morning!";
+  if (hour >= 12 && hour < 17) return "Afternoon!";
+  if (hour >= 17 && hour < 21) return "Evening!";
+  return "Night!";
+};
+
 const Dashboard = () => {
+  const [greeting, setGreeting] = useState(getGreeting);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setGreeting(getGreeting());
+    }, 60_000);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
   const [stats, setStats] = useState({
     scheduled: 0,
     published: 0,
@@ -66,7 +85,8 @@ const Dashboard = () => {
       {/* Welcome bar */}
       <div>
         <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-fg">
-          Good <span className="font-serif italic text-fg/50">Morning!</span> 👋
+          Good <span className="font-serif italic text-fg/50">{greeting}</span>{" "}
+          👋
         </h2>
         <p className="text-muted text-sm mt-2">
           Here's what's happening with your social accounts today.
