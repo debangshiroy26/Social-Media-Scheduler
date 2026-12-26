@@ -2,8 +2,8 @@ import { useState } from "react";
 import Sidebar from "./Sidebar";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { MenuIcon } from "lucide-react";
-import { getUser } from "../api";
 import { ThemeToggle } from "../theme";
+import { useAuth } from "../context/AuthContext";
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -13,13 +13,27 @@ const pageTitles: Record<string, string> = {
 };
 
 const Layout = () => {
+  const { isAuthenticated, isLoading } = useAuth();
+
   const location = useLocation();
 
   const title = pageTitles[location.pathname] || "SocialAI";
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  if (!getUser()) return <Navigate to="/login" replace />;
+  if (isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-slate-50">
+        <div className="size-8 border-4 border-red-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // if (!getUser()) return <Navigate to="/login" replace />;
 
   return (
     <div className="relative flex h-screen bg-background text-fg">
@@ -47,7 +61,9 @@ const Layout = () => {
               <MenuIcon className="size-6" />
             </button>
             <div className="flex-1 min-w-0">
-              <h1 className="text-sm font-medium tracking-tight text-fg">{title}</h1>
+              <h1 className="text-sm font-medium tracking-tight text-fg">
+                {title}
+              </h1>
               <p className="text-xs text-muted hidden sm:block">
                 Manage and automate your social presence
               </p>

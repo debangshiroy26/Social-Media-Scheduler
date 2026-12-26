@@ -7,7 +7,8 @@ import {
 } from "lucide-react";
 
 import { NavLink, useLocation } from "react-router-dom";
-import { getUser, logout } from "../api";
+
+import { useAuth } from "../context/AuthContext";
 
 const Sidebar = ({
   isOpen,
@@ -16,7 +17,7 @@ const Sidebar = ({
   isOpen: boolean;
   setIsOpen: (val: boolean) => void;
 }) => {
-  const user = getUser();
+  const { logout, user } = useAuth();
   const location = useLocation();
 
   const navItems = [

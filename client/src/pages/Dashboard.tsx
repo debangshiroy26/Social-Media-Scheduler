@@ -7,11 +7,7 @@ import {
   TrendingUpIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  dummyAccountsData,
-  dummyActivityData,
-  dummyPostsData,
-} from "../assets/assets";
+import api from "../api/axios";
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
@@ -24,11 +20,11 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [postsRes, accountsRes, activityRes] = [
-          { data: dummyPostsData },
-          { data: dummyAccountsData },
-          { data: dummyActivityData },
-        ];
+        const [postsRes, accountsRes, activityRes] = await Promise.all([
+          api.get("/api/post"),
+          api.get("/api/accounts"),
+          api.get("/api/activity"),
+        ]);
         const posts = postsRes.data;
         setStats({
           scheduled: posts.filter((p: any) => p.status === "scheduled").length,
@@ -139,9 +135,7 @@ const Dashboard = () => {
                       {new Date(activity.createdAt).toLocaleString()}
                     </span>
                   </div>
-                  <p className="text-sm text-fg/80">
-                    {activity.description}
-                  </p>
+                  <p className="text-sm text-fg/80">{activity.description}</p>
                 </div>
               </div>
             ))}
