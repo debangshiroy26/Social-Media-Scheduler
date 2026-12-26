@@ -2,6 +2,7 @@ import { Response } from "express";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
 import axios from "axios";
 import { saveMedia } from "../config/storage.js";
+import { uploadImage } from "../config/cloudinary.js";
 import { searchSpotifyTracks } from "../config/spotify.js";
 import { Generation } from "../models/Generation.js";
 import { Post } from "../models/Post.js";
@@ -13,7 +14,7 @@ export const generatePost = async (
   res: Response,
 ): Promise<void> => {
   try {
-    const { prompt, tone, generateImage, history = [] } = req.body;
+    const { prompt, tone, generateImage, history = [], generationId } = req.body;
     if (!prompt?.trim()) {
       res.status(400).json({ message: "Prompt is required." });
       return;
@@ -68,7 +69,25 @@ export const generatePost = async (
       if (intent.wantsSongs && intent.wantsPost) {
         songQuery = String(intent.query || prompt).slice(0, 100);
       } else if (intent.wantsSongs) {
-        const query = String(intent.query || prompt).slice(0, 100);
+        if (!generationId) {
+          res.status(400).json({
+            message: "Generate a post first, then ask for song recommendations.",
+          });
+          return;
+        }
+        const existing = await Generation.findOne({
+          _id: generationId,
+          user: req.user._id,
+        });
+        if (!existing) {
+          res.status(404).json({
+            message: "Generate a post first, then ask for song recommendations.",
+          });
+          return;
+        }
+        const query = String(
+          intent.query || existing.prompt || prompt,
+        ).slice(0, 100);
         let songs: any[] = [];
         try {
           songs = await searchSpotifyTracks(query, 10);
@@ -169,16 +188,18 @@ export const generatePost = async (
           return new Promise((r) => setTimeout(r, 3000)).then(fetchImage);
         });
 
-        // Save the image on the server
+        // Host the generated image on Cloudinary and keep the public link
         const mimeType = String(
           imageResponse.headers["content-type"] || "image/jpeg",
         );
-        mediaUrl = await saveMedia(Buffer.from(imageResponse.data), mimeType);
+        mediaUrl = await uploadImage(Buffer.from(imageResponse.data), mimeType);
       } catch (err: any) {
         console.error("Image generation failed:", err?.message || err);
         imageError = [402, 429].includes(err?.response?.status)
           ? "Free image limit reached (1 image every 45 seconds). Please wait a moment and try again."
-          : "Image generation failed. Please try again.";
+          : !err?.response && err?.message
+            ? err.message
+            : "Image generation failed. Please try again.";
       }
     }
 
@@ -191,21 +212,23 @@ export const generatePost = async (
       mediaType: mediaUrl ? "image" : undefined,
       tone,
     });
+    const query = String(songQuery || prompt).slice(0, 100);
     let songs: any[] = [];
     let songError = "";
-    if (songQuery) {
-      try {
-        songs = await searchSpotifyTracks(songQuery, 10);
-      } catch (err: any) {
-        songError = err?.message?.startsWith("Spotify credentials")
-          ? err.message
-          : "Could not fetch songs from Spotify. Please try again.";
-      }
+    try {
+      songs = await searchSpotifyTracks(query, 10);
+    } catch (err: any) {
+      songError = err?.message?.startsWith("Spotify credentials")
+        ? err.message
+        : "Could not fetch songs from Spotify. Please try again.";
     }
     res.json({
       ...generation.toObject(),
       imageError,
-      ...(songQuery && { songRequest: true, songs, query: songQuery, songError }),
+      songs,
+      query,
+      songError,
+      ...(songQuery && { songRequest: true }),
     });
   } catch (error: any) {
     res.status(500).json({ message: error?.message || "Server error" });

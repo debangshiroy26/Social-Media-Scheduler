@@ -8,6 +8,7 @@ const PLATFORM_ALIASES: Record<string, string> = {
   facebook_page: "facebook",
   linkedin_page: "linkedin",
   instagram_business: "instagram",
+  x: "twitter",
 };
 
 const normalizePlatform = (platform: string): string =>
@@ -15,7 +16,7 @@ const normalizePlatform = (platform: string): string =>
 
 let running = false;
 export const initScheduler = () => {
-  cron.schedule("* * * * *", async () => {
+  cron.schedule("*/5 * * * * *", async () => {
     if (running) return;
     running = true;
     try {
@@ -60,14 +61,20 @@ export const initScheduler = () => {
           }
 
           const zernioPlatforms = accounts.map((acc) => ({
-            tform: normalizePlatform(acc.platform) as any,
+            platform: normalizePlatform(acc.platform) as any,
             accountId: acc.zernioAccountId!,
           }));
+
+          const isPublicUrl =
+            post.mediaUrl &&
+            /^https?:\/\//i.test(post.mediaUrl) &&
+            !post.mediaUrl.includes("localhost") &&
+            !post.mediaUrl.includes("127.0.0.1");
 
           const payload = {
             content: post.content,
             publishNow: true,
-            ...(post.mediaUrl
+            ...(isPublicUrl
               ? {
                   mediaItems: [
                     { type: post.mediaType || "image", url: post.mediaUrl },
@@ -80,9 +87,13 @@ export const initScheduler = () => {
             `Publishing post ${post._id} to Zernio with media: ${post.mediaUrl || "none"}`,
           );
 
-          const response = await zernio.posts.createPost({
-            body: payload,
-          });
+          console.log(
+            `[${new Date().toISOString()}] Picked up post ${post._id}`,
+          );
+          const response = await zernio.posts.createPost({ body: payload });
+          console.log(
+            `[${new Date().toISOString()}] Zernio finished ${post._id}`,
+          );
 
           const publishedPost = (response.data as any)?.post || response.data;
 
@@ -105,8 +116,8 @@ export const initScheduler = () => {
           });
         } catch (err: any) {
           console.error(
-            `Failed to publish post ${post._id} :`,
-            err?.response?.data || err?.message,
+            `Failed to publish post ${post._id}:`,
+            JSON.stringify(err?.response?.data || err?.message || err, null, 2),
           );
           post.status = "failed";
           await post.save();
