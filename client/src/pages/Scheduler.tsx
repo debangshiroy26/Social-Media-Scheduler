@@ -8,6 +8,8 @@ import {
   SendIcon,
   XIcon,
 } from "lucide-react";
+import api from "../api/axios";
+import toast from "react-hot-toast";
 
 const Scheduler = () => {
   const [posts, setPosts] = useState<any[]>([]);
@@ -19,12 +21,17 @@ const Scheduler = () => {
   const [loading, setLoading] = useState(false);
 
   const fetchPosts = async () => {
-    setPosts(dummyPostsData);
+    try {
+      const { data } = await api.get("/api/posts");
+      setPosts(data);
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error.message);
+    }
   };
 
   useEffect(() => {
     (async () => await fetchPosts())();
-    const interval = setInterval(async () => await fetchPosts(), 1000);
+    const interval = setInterval(async () => await fetchPosts(), 10000);
     return () => clearInterval(interval);
   }, []);
 
@@ -38,11 +45,45 @@ const Scheduler = () => {
 
   const handleSchedule = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (selectedPlatforms.length === 0) {
+      toast.error("Select at least one platform");
+      return;
+    }
+    if (!scheduledDate || !scheduledTime) {
+      toast.error("Select date and time");
+      return;
+    }
+    if (selectedPlatforms.includes("instagram") && !mediaFile) {
+      toast.error("Instagram requires an image or video");
+      return;
+    }
+
+    const scheduledFor = new Date(
+      `${scheduledDate}T${scheduledTime}`,
+    ).toISOString();
+    const formData = new FormData();
+    formData.append("content", content);
+    formData.append("scheduledFor", scheduledFor);
+    formData.append("status", "scheduled");
+    formData.append("platforms", JSON.stringify(selectedPlatforms));
+    if (mediaFile) formData.append("media", mediaFile);
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await api.post("/api/posts", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      toast.success("Post scheduled!");
+      setContent("");
+      setScheduledDate("");
+      setScheduledTime("");
+      setSelectedPlatforms([]);
+      setMediaFile(null);
+      fetchPosts();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error.message);
+    } finally {
       setLoading(false);
-      setPosts((prev) => [...prev, dummyPostsData[0]]);
-    }, 1000);
+    }
   };
 
   return (
@@ -51,7 +92,9 @@ const Scheduler = () => {
       <div className="w-full lg:w-[460px] shrink-0">
         <div className="bg-surface rounded-3xl border border-fg/5 p-6">
           <div className="flex items-center gap-2 mb-6">
-            <h2 className="text-lg font-medium tracking-tight text-fg">Compose Post</h2>
+            <h2 className="text-lg font-medium tracking-tight text-fg">
+              Compose Post
+            </h2>
           </div>
 
           <form className="space-y-5" onSubmit={handleSchedule}>
@@ -223,10 +266,7 @@ const Scheduler = () => {
                       {post.platforms.map((pl: string) => {
                         const meta = PLATFORMS.find((p) => p.id === pl);
                         return meta ? (
-                          <meta.icon
-                            key={pl}
-                            className="size-3.5 text-muted"
-                          />
+                          <meta.icon key={pl} className="size-3.5 text-muted" />
                         ) : null;
                       })}
                     </div>
@@ -275,10 +315,7 @@ const Scheduler = () => {
                       {post.platforms.map((pl: string) => {
                         const meta = PLATFORMS.find((p) => p.id === pl);
                         return meta ? (
-                          <meta.icon
-                            key={pl}
-                            className="size-3.5 text-muted"
-                          />
+                          <meta.icon key={pl} className="size-3.5 text-muted" />
                         ) : null;
                       })}
                     </div>
