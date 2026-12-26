@@ -16,7 +16,7 @@ const normalizePlatform = (platform: string): string =>
 
 let running = false;
 export const initScheduler = () => {
-  cron.schedule("* * * * *", async () => {
+  cron.schedule("*/5 * * * * *", async () => {
     if (running) return;
     running = true;
     try {
@@ -87,9 +87,13 @@ export const initScheduler = () => {
             `Publishing post ${post._id} to Zernio with media: ${post.mediaUrl || "none"}`,
           );
 
-          const response = await zernio.posts.createPost({
-            body: payload,
-          });
+          console.log(
+            `[${new Date().toISOString()}] Picked up post ${post._id}`,
+          );
+          const response = await zernio.posts.createPost({ body: payload });
+          console.log(
+            `[${new Date().toISOString()}] Zernio finished ${post._id}`,
+          );
 
           const publishedPost = (response.data as any)?.post || response.data;
 

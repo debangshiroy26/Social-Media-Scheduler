@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { dummyPostsData, PLATFORMS } from "../assets/assets";
+import { useCallback, useEffect, useState } from "react";
+import { PLATFORMS } from "../assets/assets";
 import {
   ArrowRightIcon,
   CalendarDaysIcon,
@@ -20,20 +20,51 @@ const Scheduler = () => {
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
     try {
-      const { data } = await api.get("/api/posts");
+      const { data } = await api.get(`/api/posts?t=${Date.now()}`);
       setPosts(data);
     } catch (error: any) {
       toast.error(error?.response?.data?.message || error.message);
     }
-  };
-
-  useEffect(() => {
-    (async () => await fetchPosts())();
-    const interval = setInterval(async () => await fetchPosts(), 10000);
-    return () => clearInterval(interval);
   }, []);
+
+  // Load the current server state whenever the Scheduler mounts.
+  useEffect(() => {
+    void fetchPosts();
+  }, [fetchPosts]);
+
+  // Automatically refresh posts as soon as a scheduled post becomes due.
+  useEffect(() => {
+    const scheduledPosts = posts.filter((post) => post.status === "scheduled");
+
+    if (scheduledPosts.length === 0) return;
+
+    const scheduledTimes = scheduledPosts
+      .map((post) => new Date(post.scheduledFor).getTime())
+      .filter(Number.isFinite);
+
+    if (scheduledTimes.length === 0) return;
+
+    const nextScheduledTime = Math.min(...scheduledTimes);
+    const msUntilDue = nextScheduledTime - Date.now();
+
+    // If the post is still in the future, wait until its scheduled time.
+    if (msUntilDue > 0) {
+      const timeout = window.setTimeout(() => {
+        void fetchPosts();
+      }, msUntilDue + 1000);
+
+      return () => window.clearTimeout(timeout);
+    }
+
+    // Once the post is due/overdue, poll every 3s until it leaves "scheduled".
+    const interval = window.setInterval(() => {
+      void fetchPosts();
+    }, 3000);
+
+    return () => window.clearInterval(interval);
+  }, [posts, fetchPosts]);
 
   const scheduled = posts.filter((p) => p.status === "scheduled");
   const published = posts.filter((p) => p.status === "published");
@@ -45,6 +76,7 @@ const Scheduler = () => {
 
   const handleSchedule = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (selectedPlatforms.length === 0) {
       toast.error("Select at least one platform");
       return;
@@ -61,13 +93,17 @@ const Scheduler = () => {
     const scheduledFor = new Date(
       `${scheduledDate}T${scheduledTime}`,
     ).toISOString();
+
     const formData = new FormData();
+
     formData.append("content", content);
     formData.append("scheduledFor", scheduledFor);
     formData.append("status", "scheduled");
     formData.append("platforms", JSON.stringify(selectedPlatforms));
     if (mediaFile) formData.append("media", mediaFile);
+
     setLoading(true);
+
     try {
       await api.post("/api/posts", formData, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -78,7 +114,8 @@ const Scheduler = () => {
       setScheduledTime("");
       setSelectedPlatforms([]);
       setMediaFile(null);
-      fetchPosts();
+
+      await fetchPosts();
     } catch (error: any) {
       toast.error(error?.response?.data?.message || error.message);
     } finally {
@@ -202,7 +239,7 @@ const Scheduler = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-muted uppercase tracking-widest mb-2">
-                  Date
+                  Time
                 </label>
                 <div className="relative">
                   <ClockIcon className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
