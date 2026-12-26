@@ -2,6 +2,7 @@ import { Response } from "express";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
 import axios from "axios";
 import { saveMedia } from "../config/storage.js";
+import { uploadImage } from "../config/cloudinary.js";
 import { searchSpotifyTracks } from "../config/spotify.js";
 import { Generation } from "../models/Generation.js";
 import { Post } from "../models/Post.js";
@@ -187,16 +188,18 @@ export const generatePost = async (
           return new Promise((r) => setTimeout(r, 3000)).then(fetchImage);
         });
 
-        // Save the image on the server
+        // Host the generated image on Cloudinary and keep the public link
         const mimeType = String(
           imageResponse.headers["content-type"] || "image/jpeg",
         );
-        mediaUrl = await saveMedia(Buffer.from(imageResponse.data), mimeType);
+        mediaUrl = await uploadImage(Buffer.from(imageResponse.data), mimeType);
       } catch (err: any) {
         console.error("Image generation failed:", err?.message || err);
         imageError = [402, 429].includes(err?.response?.status)
           ? "Free image limit reached (1 image every 45 seconds). Please wait a moment and try again."
-          : "Image generation failed. Please try again.";
+          : !err?.response && err?.message
+            ? err.message
+            : "Image generation failed. Please try again.";
       }
     }
 
