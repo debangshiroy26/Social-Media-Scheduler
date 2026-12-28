@@ -59,8 +59,16 @@ const AIComposer = () => {
 
   const fetchGenerations = async () => {
     try {
-      setGenerations(await api("/api/posts/generations"));
+      const data = await api("/api/posts/generations");
+      setGenerations(
+        Array.isArray(data)
+          ? data
+          : Array.isArray(data?.generations)
+            ? data.generations
+            : []
+      );
     } catch (err: any) {
+      setGenerations([]);
       setError(err.message);
     }
   };
@@ -334,11 +342,10 @@ const AIComposer = () => {
               onClick={() => setGenerateImage(!generateImage)}
               title={generateImage ? "AI image on" : "AI image off"}
               aria-pressed={generateImage}
-              className={`size-10 rounded-full border flex items-center justify-center transition ${
-                generateImage
+              className={`size-10 rounded-full border flex items-center justify-center transition ${generateImage
                   ? "bg-accent text-white border-accent"
                   : "bg-fg/5 border-fg/10 text-fg/80 hover:border-fg/20 hover:text-fg"
-              }`}
+                }`}
             >
               <ImageIcon className="size-4" />
             </button>
@@ -351,11 +358,10 @@ const AIComposer = () => {
                   ? "Recommended songs"
                   : "Generate a post to see song recommendations"
               }
-              className={`size-10 rounded-full border flex items-center justify-center transition ${
-                lastGenerationId
+              className={`size-10 rounded-full border flex items-center justify-center transition ${lastGenerationId
                   ? "bg-fg/5 border-fg/10 text-fg/80 hover:border-fg/20 hover:text-fg"
                   : "bg-fg/5 border-fg/10 text-muted opacity-40 cursor-not-allowed"
-              }`}
+                }`}
             >
               <MusicIcon className="size-4" />
             </button>
@@ -384,11 +390,10 @@ const AIComposer = () => {
             <button
               key={t}
               onClick={() => setTone(t)}
-              className={`px-4 py-1.5 rounded-full text-sm transition-all border ${
-                tone === t
+              className={`px-4 py-1.5 rounded-full text-sm transition-all border ${tone === t
                   ? "bg-inverse border-inverse text-inverse-fg"
                   : "bg-fg/5 border-fg/10 text-muted hover:border-fg/20 hover:text-fg"
-              }`}
+                }`}
             >
               {t}
             </button>
