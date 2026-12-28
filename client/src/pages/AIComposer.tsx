@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { PLATFORMS } from "../assets/assets";
 import { api } from "../api";
 import SongRecommendations, {
@@ -33,6 +35,7 @@ type ChatMessage = {
 };
 
 const AIComposer = () => {
+  const navigate = useNavigate();
   const [prompt, setPrompt] = useState("");
   const [tone, setTone] = useState("Professional");
   const [generateImage, setGenerateImage] = useState(false);
@@ -136,8 +139,14 @@ const AIComposer = () => {
         return;
       }
 
-      const { songs, songError, imageError, songRequest, query, ...generation } =
-        reply;
+      const {
+        songs,
+        songError,
+        imageError,
+        songRequest,
+        query,
+        ...generation
+      } = reply;
       setMessages((prev) => [
         ...prev,
         {
@@ -171,11 +180,58 @@ const AIComposer = () => {
     setSongsError("");
   };
 
+  const openScheduler = (generation: any) => {
+    setActiveScheduler(generation);
+    setSelectedPlatforms([]);
+    setScheduledDate("");
+    setScheduledTime("");
+  };
+
   const handleSchedule = async () => {
+    if (!activeScheduler) return;
+    if (selectedPlatforms.length === 0) {
+      toast.error("Select at least one platform");
+      return;
+    }
+    if (!scheduledDate || !scheduledTime) {
+      toast.error("Select date and time");
+      return;
+    }
+    if (selectedPlatforms.includes("instagram") && !activeScheduler.mediaUrl) {
+      toast.error("Instagram requires an image or video");
+      return;
+    }
+
+    const scheduledFor = new Date(
+      `${scheduledDate}T${scheduledTime}`,
+    ).toISOString();
+
     setScheduling(true);
-    setTimeout(() => {
+    try {
+      await api("/api/posts", {
+        method: "POST",
+        body: {
+          content: activeScheduler.content,
+          platforms: selectedPlatforms,
+          scheduledFor,
+          status: "scheduled",
+          ...(activeScheduler.mediaUrl && {
+            mediaUrl: activeScheduler.mediaUrl,
+            mediaType: activeScheduler.mediaType || "image",
+          }),
+        },
+      });
+      toast.success("Post scheduled!");
+      stopPlayback();
+      setActiveScheduler(null);
+      setSelectedPlatforms([]);
+      setScheduledDate("");
+      setScheduledTime("");
+    } catch (err: any) {
+      toast.error(err.message || "Could not schedule the post.");
+    } finally {
       setScheduling(false);
-    }, 2000);
+    }
   };
 
   const tones = ["Professional", "Creative", "Funny", "Minimalist", "Excited"];
@@ -358,7 +414,7 @@ const AIComposer = () => {
           {generations.map((gen) => (
             <div
               key={gen._id}
-              onClick={() => setActiveScheduler(gen)}
+              onClick={() => openScheduler(gen)}
               className="group cursor-pointer bg-surface rounded-3xl border border-fg/5 p-5 card-hover transition-all duration-300 relative overflow-hidden"
             >
               <div className="absolute inset-0 bg-linear-to-br from-fg/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -392,7 +448,7 @@ const AIComposer = () => {
                 )}
                 <div className="flex items-center gap-2 pt-2">
                   <button
-                    onClick={() => setActiveScheduler(gen)}
+                    onClick={() => openScheduler(gen)}
                     className="flex-1 bg-fg/5 border border-fg/10 hover:bg-inverse hover:text-inverse-fg text-fg/80 text-xs font-medium py-2.5 rounded-full transition-all"
                   >
                     Schedule Post
@@ -535,7 +591,8 @@ const AIComposer = () => {
                   </div>
                   <button
                     onClick={handleSchedule}
-                    className="mt-auto w-full flex items-center justify-center gap-2 py-3.5 rounded-full bg-inverse text-inverse-fg font-semibold hover:opacity-85 transition"
+                    disabled={scheduling}
+                    className="mt-auto w-full flex items-center justify-center gap-2 py-3.5 rounded-full bg-inverse text-inverse-fg font-semibold hover:opacity-85 transition disabled:opacity-60"
                   >
                     {scheduling ? (
                       <Loader2Icon className="size-4 animate-spin" />
