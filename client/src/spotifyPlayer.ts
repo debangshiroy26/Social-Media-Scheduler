@@ -9,11 +9,16 @@ export type PlayableSong = {
   name?: string;
   artists?: string;
   previewUrl?: string;
+  audioUrl?: string;
 };
 
-type Snapshot = { trackId: string | null; playing: boolean };
+type Snapshot = {
+  trackId: string | null;
+  playing: boolean;
+  currentSec: number;
+};
 
-let snapshot: Snapshot = { trackId: null, playing: false };
+let snapshot: Snapshot = { trackId: null, playing: false, currentSec: 0 };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -51,18 +56,67 @@ const stopAudio = () => {
   ignoreAudioPause = false;
 };
 
-const playPreview = (url: string) => {
+const playPreview = (url: string, startSec = 0) => {
   if (!audio) return;
+  const token = playToken;
   stopAudio();
   audio.src = url;
-  audio.currentTime = 0;
-  audio.play().catch(() => {
-    setSnapshot({ ...snapshot, playing: false });
-  });
-  audioStop = window.setTimeout(() => {
-    audio.pause();
-    setSnapshot({ ...snapshot, playing: false });
-  }, CLIP_MS);
+  const begin = () => {
+    if (token !== playToken) return;
+    const canSeek = Number.isFinite(audio.duration) && audio.duration > 35;
+    audio.currentTime = canSeek ? Math.max(0, startSec) : 0;
+    audio.play().catch(() => {
+      setSnapshot({ ...snapshot, playing: false });
+    });
+    audioStop = window.setTimeout(() => {
+      audio.pause();
+      setSnapshot({
+        ...snapshot,
+        playing: false,
+        currentSec: audio.currentTime,
+      });
+    }, CLIP_MS);
+  };
+  if (audio.readyState >= 1) begin();
+  else audio.addEventListener("loadedmetadata", begin, { once: true });
+};
+
+const resolveAudioUrl = async (song: PlayableSong) => {
+  if (song.audioUrl) return song.audioUrl;
+  if (song.name) {
+    const artist = song.artists?.split(",")[0]?.trim() || "";
+    const term = `${song.name} ${artist}`.trim();
+    try {
+      const res = await fetch(
+        `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(term)}&limit=5`,
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const wantName = normalize(song.name);
+        const wantArtist = normalize(artist);
+        const match = (data.data || []).find((track: any) => {
+          const trackName = normalize(track.title || "");
+          const trackArtist = normalize(track.user?.name || "");
+          const nameOk =
+            trackName === wantName ||
+            trackName.startsWith(wantName) ||
+            wantName.startsWith(trackName);
+          const artistOk =
+            !wantArtist ||
+            trackArtist.includes(wantArtist) ||
+            wantArtist.includes(trackArtist);
+          return nameOk && artistOk && track.id;
+        });
+        if (match?.id) {
+          song.audioUrl = `https://api.audius.co/v1/tracks/${match.id}/stream`;
+          return song.audioUrl;
+        }
+      }
+    } catch {
+      // Fall back to the 30-second preview when a full track is unavailable.
+    }
+  }
+  return song.previewUrl || (await resolvePreviewUrl(song));
 };
 
 const normalize = (value: string) =>
@@ -108,27 +162,33 @@ export const resolvePreviewUrl = async (song: PlayableSong) => {
 
 export const preloadSpotifyPlayer = () => {};
 
-export const playClip = (song: PlayableSong | string, _startSec = 0) => {
+export const stopPlayback = () => {
+  playToken += 1;
+  stopAudio();
+  setSnapshot({ trackId: null, playing: false, currentSec: 0 });
+};
+
+export const playClip = (song: PlayableSong | string, startSec = 0) => {
   const track = typeof song === "string" ? { id: song } : song;
 
   if (snapshot.trackId === track.id && snapshot.playing) {
     playToken += 1;
     stopAudio();
-    setSnapshot({ trackId: track.id, playing: false });
+    setSnapshot({ trackId: track.id, playing: false, currentSec: 0 });
     return;
   }
 
   const token = ++playToken;
-  setSnapshot({ trackId: track.id, playing: true });
+  setSnapshot({ trackId: track.id, playing: true, currentSec: startSec });
 
   const start = async () => {
-    const url = track.previewUrl || (await resolvePreviewUrl(track));
+    const url = await resolveAudioUrl(track);
     if (token !== playToken) return;
     if (!url) {
-      setSnapshot({ trackId: track.id, playing: false });
+      setSnapshot({ trackId: track.id, playing: false, currentSec: 0 });
       return;
     }
-    playPreview(url);
+    playPreview(url, startSec);
   };
 
   start();
@@ -137,6 +197,10 @@ export const playClip = (song: PlayableSong | string, _startSec = 0) => {
 if (audio) {
   audio.addEventListener("ended", () => {
     setSnapshot({ ...snapshot, playing: false });
+  });
+  audio.addEventListener("timeupdate", () => {
+    if (!snapshot.playing) return;
+    setSnapshot({ ...snapshot, currentSec: audio.currentTime });
   });
   audio.addEventListener("pause", () => {
     if (ignoreAudioPause) return;

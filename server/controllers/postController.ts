@@ -235,6 +235,46 @@ export const generatePost = async (
   }
 };
 
+// Search songs for the composer modal
+// GET /api/posts/songs/search
+export const searchSongs = async (
+  req: AuthRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const query = String(req.query.q || "").trim();
+    const generationId = String(req.query.generationId || "");
+    if (!generationId) {
+      res.status(400).json({
+        message: "Generate a post first, then search for songs.",
+      });
+      return;
+    }
+    const generation = await Generation.findOne({
+      _id: generationId,
+      user: req.user._id,
+    });
+    if (!generation) {
+      res.status(404).json({
+        message: "Generate a post first, then search for songs.",
+      });
+      return;
+    }
+    if (!query) {
+      res.json([]);
+      return;
+    }
+    const songs = await searchSpotifyTracks(query.slice(0, 100), 10, false);
+    res.json(songs);
+  } catch (error: any) {
+    res.status(502).json({
+      message: error?.message?.startsWith("Spotify credentials")
+        ? error.message
+        : "Could not search songs. Please try again.",
+    });
+  }
+};
+
 // Attach selected songs to an existing post generation
 // POST /api/posts/generations/songs
 export const saveSongs = async (
