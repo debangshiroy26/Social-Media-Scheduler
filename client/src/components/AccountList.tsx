@@ -9,9 +9,14 @@ import { PLATFORMS } from "../assets/assets";
 interface AccountListProps {
   accounts: any[];
   onDisconnect: (accountId: string) => Promise<void>;
+  onConnect: () => void;
 }
 
-const AccountList = ({ accounts, onDisconnect }: AccountListProps) => {
+const AccountList = ({
+  accounts,
+  onDisconnect,
+  onConnect,
+}: AccountListProps) => {
   const handleDisconnect = async (accountId: string) => {
     const confirm = window.confirm(
       "Are you sure you want to disconnect this account?",
@@ -22,9 +27,15 @@ const AccountList = ({ accounts, onDisconnect }: AccountListProps) => {
   if (accounts.length === 0) {
     return (
       <div className="bg-surface rounded-3xl border-2 border-dashed border-fg/10 flex flex-col items-center justify-center py-20 px-6">
-        <div className="size-14 bg-fg/5 rounded-2xl flex items-center justify-center mb-4 border border-fg/10">
+        <button
+          type="button"
+          onClick={onConnect}
+          aria-label="Connect account"
+          title="Connect account"
+          className="size-14 bg-fg/5 hover:bg-fg/10 rounded-2xl flex items-center justify-center mb-4 border border-fg/10 hover:border-fg/20 transition-colors cursor-pointer"
+        >
           <PlusIcon className="size-6 text-muted" />
-        </div>
+        </button>
         <p className="text-fg text-lg font-medium">No accounts connected</p>
         <p className="text-sm text-muted mt-1 max-w-xs text-center">
           Connect your first social platform to start scheduling and automating

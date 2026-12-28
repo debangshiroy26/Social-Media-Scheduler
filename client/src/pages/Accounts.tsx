@@ -120,7 +120,11 @@ const Accounts = () => {
         />
       )}
       {/* Connected accounts list */}
-      <AccountList accounts={accounts} onDisconnect={handleDisconnect} />
+      <AccountList
+        accounts={accounts}
+        onDisconnect={handleDisconnect}
+        onConnect={() => setShowPlatformPicker(true)}
+      />
     </div>
   );
 };

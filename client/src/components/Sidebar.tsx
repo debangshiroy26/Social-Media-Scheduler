@@ -6,7 +6,7 @@ import {
   Wand2Icon,
 } from "lucide-react";
 
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 
@@ -32,10 +32,14 @@ const Sidebar = ({
     >
       {/*Logo */}
       <div className="p-6 pb-4">
-        <div className="text-lg font-medium tracking-tight text-fg flex items-center gap-2.5">
+        <Link
+          to="/"
+          onClick={() => setIsOpen(false)}
+          className="text-lg font-medium tracking-tight text-fg flex items-center gap-2.5 w-fit hover:opacity-85 transition-opacity"
+        >
           <img src="/logo.svg" alt="logo" className="size-6" />
           Scheduler
-        </div>
+        </Link>
       </div>
 
       {/*Nav section label */}
