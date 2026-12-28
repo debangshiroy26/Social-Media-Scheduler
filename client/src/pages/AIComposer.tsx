@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { PLATFORMS } from "../assets/assets";
 import { api } from "../api";
@@ -35,7 +35,7 @@ type ChatMessage = {
 };
 
 const AIComposer = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [prompt, setPrompt] = useState("");
   const [tone, setTone] = useState("Professional");
   const [generateImage, setGenerateImage] = useState(false);
