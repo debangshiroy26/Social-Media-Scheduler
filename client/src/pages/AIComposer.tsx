@@ -6,7 +6,7 @@ import SongRecommendations, {
   SavedSong,
   type Song,
 } from "../components/SongRecommendations";
-import { preloadSpotifyPlayer } from "../spotifyPlayer";
+import { preloadSpotifyPlayer, stopPlayback } from "../spotifyPlayer";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -80,8 +80,14 @@ const AIComposer = () => {
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previous;
+      stopPlayback();
     };
   }, [songModalOpen]);
+
+  useEffect(() => {
+    if (!activeScheduler) return;
+    return () => stopPlayback();
+  }, [activeScheduler]);
 
   const openSongModal = () => {
     if (!lastGenerationId) return;
@@ -430,7 +436,10 @@ const AIComposer = () => {
                   </span>
                 )}
                 <button
-                  onClick={() => setActiveScheduler(null)}
+                  onClick={() => {
+                    stopPlayback();
+                    setActiveScheduler(null);
+                  }}
                   className="ml-auto p-2 rounded-full hover:bg-fg/10 text-muted hover:text-fg transition-colors"
                 >
                   <XIcon className="size-4" />
@@ -551,35 +560,35 @@ const AIComposer = () => {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-surface text-fg rounded-3xl shadow-2xl w-full max-w-xl border border-fg/10 overflow-hidden flex flex-col max-h-[min(640px,90vh)] animate-reveal"
+              className="bg-surface text-fg rounded-3xl shadow-2xl w-full max-w-2xl border border-fg/10 overflow-hidden flex flex-col max-h-[min(720px,90vh)] animate-reveal"
             >
               <div className="flex items-center gap-3 px-5 py-4 border-b border-fg/5">
                 <MusicIcon className="size-4 text-accent" />
-                <h3 className="font-medium tracking-tight">Recommended songs</h3>
+                <h3 className="font-medium tracking-tight">Songs</h3>
                 <button
-                  onClick={() => setSongModalOpen(false)}
+                  onClick={() => {
+                    stopPlayback();
+                    setSongModalOpen(false);
+                  }}
                   className="ml-auto p-2 rounded-full hover:bg-fg/10 text-muted hover:text-fg transition-colors"
                 >
                   <XIcon className="size-4" />
                 </button>
               </div>
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5">
-                {recommendedSongs.length ? (
-                  <SongRecommendations
-                    songs={recommendedSongs}
-                    generationId={lastGenerationId}
-                    onSaved={(generation) =>
-                      setGenerations((prev) =>
-                        prev.map((g) =>
-                          g._id === generation._id ? generation : g,
-                        ),
-                      )
-                    }
-                  />
-                ) : (
-                  <p className="text-sm text-muted text-center py-16">
-                    {songsError || "No songs were found for this post."}
-                  </p>
+                <SongRecommendations
+                  songs={recommendedSongs}
+                  generationId={lastGenerationId}
+                  onSaved={(generation) =>
+                    setGenerations((prev) =>
+                      prev.map((g) =>
+                        g._id === generation._id ? generation : g,
+                      ),
+                    )
+                  }
+                />
+                {!recommendedSongs.length && songsError && (
+                  <p className="text-xs text-danger mt-3">{songsError}</p>
                 )}
               </div>
             </div>

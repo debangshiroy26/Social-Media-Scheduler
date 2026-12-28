@@ -17,6 +17,7 @@ export const setUser = (user: AuthUser) =>
 
 export const logout = () => {
   localStorage.removeItem("user");
+  localStorage.removeItem("token");
   window.location.href = "/login";
 };
 
@@ -24,7 +25,7 @@ export const api = async <T = any>(
   path: string,
   options: { method?: string; body?: unknown } = {},
 ): Promise<T> => {
-  const token = getUser()?.token;
+  const token = localStorage.getItem("token") || getUser()?.token;
   const res = await fetch(`${API_URL}${path}`, {
     method: options.method || "GET",
     headers: {

@@ -31,7 +31,11 @@ const getSpotifyToken = async (): Promise<string> => {
   return cachedToken.value;
 };
 
-export const searchSpotifyTracks = async (query: string, limit = 10) => {
+export const searchSpotifyTracks = async (
+  query: string,
+  limit = 10,
+  broaden = true,
+) => {
   const token = await getSpotifyToken();
   const { data } = await axios.get("https://api.spotify.com/v1/search", {
     params: { q: query, type: "track", limit },
@@ -42,7 +46,7 @@ export const searchSpotifyTracks = async (query: string, limit = 10) => {
   // Narrow keyword queries can return only a few tracks, so top up with a
   // broader search on the first two keywords.
   const broader = query.split(/\s+/).slice(0, 2).join(" ");
-  if (items.length < limit && broader && broader !== query) {
+  if (broaden && items.length < limit && broader && broader !== query) {
     const more = await axios.get("https://api.spotify.com/v1/search", {
       params: { q: broader, type: "track", limit },
       headers: { Authorization: `Bearer ${token}` },
