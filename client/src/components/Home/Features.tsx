@@ -1,4 +1,5 @@
 import { CalendarDaysIcon, Wand2Icon, Share2Icon, ZapIcon, BarChart3Icon, HashIcon } from "lucide-react";
+import LiveUsersCounter from "./LiveUsersNow";
 
 const features = [
     {
@@ -44,9 +45,8 @@ export default function Features() {
     return (
         <section id="features" className="py-24 md:py-32 px-6 md:px-12 max-w-7xl mx-auto">
             <div className="mb-16 text-center">
-                <div className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-accent uppercase tracking-widest">
-                    <ZapIcon className="size-3" />
-                    Everything you need
+                <div className="mb-6 flex justify-center">
+                    <LiveUsersCounter />
                 </div>
                 <h2 className="text-3xl md:text-5xl font-medium tracking-tight leading-tight text-fg">
                     Automate your entire
