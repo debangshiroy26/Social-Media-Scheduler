@@ -18,7 +18,7 @@ description: Diagnose and fix bugs in this Social Media Scheduler by tracing the
 
 ## Common failure classes in this app
 
-- **404 on `/api/*`**: Vite proxy target vs `PORT` vs Axios `VITE_API_BASE_URL` (defaults to 3000) vs fetch relative URL.
+- **404/405 on `/api/*`**: Vite proxy vs `PORT` vs Axios `VITE_API_BASE_URL` (defaults to 3000). Relative `/api` POST on the Vercel SPA rewrite is 405.
 - **Logged out on AI Composer**: `api.ts` 401 handler vs missing `JWT_SECRET` on verify vs token stored in `localStorage.token` not `user.token`.
 - **Song keeps playing**: player is a module singleton; stop on modal close / card unmount / upcoming→published.
 - **Scheduled post missing song**: `schedulePost` must persist `songs`; Scheduler cards read `post.songs`.

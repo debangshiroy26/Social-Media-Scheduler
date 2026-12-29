@@ -20,7 +20,7 @@ description: Implement new features in this Social Media Scheduler with minimal 
 
 | Need | Existing owner |
 | --- | --- |
-| Auth header / session | `AuthContext`, `protect`, `client/src/api.ts` or `api/axios.ts` |
+| Auth header / session | `AuthContext`, `protect`, `client/src/api/axios.ts` |
 | Schedule a post | `Scheduler.tsx`, `AIComposer.tsx` `handleSchedule`, `schedulePost` |
 | Songs | `SongRecommendations.tsx`, `spotifyPlayer.ts`, `/api/posts/songs*` |
 | AI copy/image | `generatePost`, Groq + Pollinations + `uploadImage` |
@@ -30,7 +30,7 @@ description: Implement new features in this Social Media Scheduler with minimal 
 
 ## Constraints
 
-- Match the HTTP client already used on that page.
+- Use Axios (`client/src/api/axios.ts`) for app API calls.
 - Keep JWT user scoping (`req.user._id`) on every new protected write.
 - Do not add a new state library, CSS framework, or ORM.
 - Do not commit unless asked.

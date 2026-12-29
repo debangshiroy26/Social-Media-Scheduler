@@ -7,7 +7,7 @@ import {
   PlayIcon,
   SearchIcon,
 } from "lucide-react";
-import { api } from "../api";
+import api from "../api/axios";
 import {
   playClip,
   preloadSpotifyPlayer,
@@ -224,7 +224,7 @@ const SongRecommendations = ({
     const timer = window.setTimeout(async () => {
       try {
         const q = encodeURIComponent(term);
-        const found = await api<Song[]>(
+        const { data: found } = await api.get<Song[]>(
           pickMode
             ? `/api/posts/songs?q=${q}`
             : `/api/posts/songs/search?q=${q}&generationId=${generationId}`,
@@ -244,7 +244,9 @@ const SongRecommendations = ({
       } catch (err: any) {
         if (id !== searchId.current) return;
         setResults([]);
-        setSearchError(err.message || "Could not search songs.");
+        setSearchError(
+          err?.response?.data?.message || err.message || "Could not search songs.",
+        );
       } finally {
         if (id === searchId.current) setSearchedTerm(term);
       }
@@ -278,17 +280,17 @@ const SongRecommendations = ({
     setSaving(true);
     setError("");
     try {
-      const generation = await api("/api/posts/generations/songs", {
-        method: "POST",
-        body: {
+      const { data: generation } = await api.post(
+        "/api/posts/generations/songs",
+        {
           generationId,
           songs: chosen,
         },
-      });
+      );
       onSaved?.(generation);
       setSaved(true);
     } catch (err: any) {
-      setError(err.message);
+      setError(err?.response?.data?.message || err.message);
     } finally {
       setSaving(false);
     }

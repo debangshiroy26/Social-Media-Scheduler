@@ -52,7 +52,7 @@ Known reuse targets:
 - Songs: `client/src/components/SongRecommendations.tsx`, `client/src/spotifyPlayer.ts`
 - Platforms: `client/src/assets/assets.tsx` `PLATFORMS`
 - Auth: `client/src/context/AuthContext.tsx`, `server/middlewares/authMiddleware.ts`
-- HTTP: match the client already used on that page (`api/axios.ts` vs `api.ts`)
+- HTTP: Axios `client/src/api/axios.ts` (`VITE_API_BASE_URL`). Do not use relative fetch `/api` on Vercel.
 - Media upload: `server/config/cloudinary.ts` (`uploadMedia` / `uploadImage`)
 
 ## F. Production-quality code
