@@ -1,0 +1,333 @@
+import imgArchGeometry from "../../../assets/hero/arch-geometry.jpg";
+import imgArchTravel from "../../../assets/hero/architecture-travel.jpg";
+import imgBlazer from "../../../assets/hero/blazer-outdoor.jpg";
+import imgCafe from "../../../assets/hero/cafe-lifestyle.jpg";
+import imgFashion from "../../../assets/hero/fashion-street.jpg";
+import imgForest from "../../../assets/hero/forest-sunbeams.jpg";
+import imgGoldenCanopy from "../../../assets/hero/golden-canopy.jpg";
+import imgMinimalTransit from "../../../assets/hero/minimal-transit.jpg";
+import imgModernHouse from "../../../assets/hero/modern-house.jpg";
+import imgFragrance from "../../../assets/hero/product-fragrance.jpg";
+import type { ReferenceTileSpec } from "./types";
+
+/**
+ * Exact same positions, sizes, velocities, and z-order — only the floating
+ * tile contents are replaced with realistic multi-platform social media posts.
+ */
+export const REFERENCE_TILES: ReferenceTileSpec[] = [
+  // 1 — Top-left thin bleeding strip (X breaking post)
+  {
+    id: "top-left-strip",
+    kind: "x-strip",
+    platform: "x",
+    width: 270,
+    height: 48,
+    initialX: -1,
+    initialY: -2,
+    vx: 18,
+    vy: 0,
+    zIndex: 3,
+    handle: "@verge",
+    time: "12m",
+    text: "Open-weight mobile video editing launches today.",
+    visibilityClass: "hidden md:block",
+  },
+
+  // 2 — Left edge tall sunlit forest (Instagram lifestyle post)
+  {
+    id: "left-forest-tall",
+    kind: "ig-post",
+    platform: "instagram",
+    width: 158,
+    height: 224,
+    initialX: -1,
+    initialY: 25,
+    vx: 14,
+    vy: -6,
+    zIndex: 5,
+    image: imgForest,
+    imagePosition: "object-center",
+    handle: "wildtrails",
+    likes: "14.2k",
+    text: "First light through birch trees in Lapland. Worth the 4am alarm.",
+    visibilityClass: "block",
+  },
+
+  // 3 — Left cluster upper overlapping wide cafe post (Facebook post)
+  {
+    id: "left-cafe-wide",
+    kind: "fb-post",
+    platform: "facebook",
+    width: 196,
+    height: 128,
+    initialX: 5.5,
+    initialY: 19,
+    vx: -10,
+    vy: 11,
+    zIndex: 6,
+    image: imgCafe,
+    imagePosition: "object-center",
+    author: "Brew House",
+    time: "2h",
+    likes: "342",
+    comments: "41",
+    text: "Fresh croissants & flat whites on the patio until 3pm.",
+    visibilityClass: "hidden sm:block",
+  },
+
+  // 4 — Left cluster tiny pop-color IG live/drop tag
+  {
+    id: "left-promo-pop",
+    kind: "promo-pop",
+    platform: "instagram",
+    width: 74,
+    height: 56,
+    initialX: 16.5,
+    initialY: 17.5,
+    vx: 16,
+    vy: 5,
+    zIndex: 4,
+    label: "LIVE",
+    text: "DROP 04",
+    visibilityClass: "hidden md:block",
+  },
+
+  // 5 — Left cluster moody dark vertical overlap (Instagram travel post)
+  {
+    id: "left-canopy-dark",
+    kind: "ig-post",
+    platform: "instagram",
+    width: 118,
+    height: 172,
+    initialX: 5.5,
+    initialY: 43,
+    vx: 0,
+    vy: 16,
+    zIndex: 7,
+    image: imgGoldenCanopy,
+    imagePosition: "object-center",
+    handle: "nordic.notes",
+    likes: "8.9k",
+    text: "Dolomites, late Oct.",
+    visibilityClass: "hidden sm:block",
+  },
+
+  // 6 — Lower-left-center warm horizontal (LinkedIn photo post)
+  {
+    id: "lower-left-blazer",
+    kind: "li-photo",
+    platform: "linkedin",
+    width: 148,
+    height: 98,
+    initialX: 22,
+    initialY: 59,
+    vx: 20,
+    vy: -4,
+    zIndex: 5,
+    image: imgBlazer,
+    imagePosition: "object-top",
+    author: "Claire Park",
+    sublabel: "Product Lead",
+    text: "Autumn offsite wrapped. Q4 shipped.",
+    visibilityClass: "hidden sm:block",
+  },
+
+  // 7 — Bottom-center-left tall vertical product ad (Instagram product post)
+  {
+    id: "bottom-left-product",
+    kind: "ig-post",
+    platform: "instagram",
+    width: 116,
+    height: 152,
+    initialX: 38,
+    initialY: 66,
+    vx: -8,
+    vy: -14,
+    zIndex: 4,
+    image: imgFragrance,
+    imagePosition: "object-center",
+    handle: "adorn.scent",
+    likes: "6.1k",
+    text: "Restocked · 30ml EDP",
+    visibilityClass: "block",
+  },
+
+  // 8 — Center-top LARGE square focal post (Instagram fashion editorial post)
+  {
+    id: "center-hero-fashion",
+    kind: "ig-post",
+    platform: "instagram",
+    width: 262,
+    height: 268,
+    initialX: 43,
+    initialY: 16,
+    vx: 9,
+    vy: 0,
+    zIndex: 2,
+    image: imgFashion,
+    imagePosition: "object-top",
+    handle: "maison.verve",
+    likes: "24.8k",
+    comments: "412",
+    text: "Autumn tailoring in neutral linen. Full lookbook now live.",
+    visibilityClass: "block",
+  },
+
+  // 9 — Small warm architecture overlap (Facebook community post)
+  {
+    id: "center-house-overlap",
+    kind: "fb-compact",
+    platform: "facebook",
+    width: 96,
+    height: 88,
+    initialX: 39,
+    initialY: 46,
+    vx: -14,
+    vy: 7,
+    zIndex: 1,
+    image: imgModernHouse,
+    imagePosition: "object-center",
+    author: "Studio A3",
+    text: "Open house Sun 2pm",
+    visibilityClass: "hidden lg:block",
+  },
+
+  // 10 — Narrow dark vertical strip (Instagram Story preview)
+  {
+    id: "center-dark-strip",
+    kind: "ig-story-strip",
+    platform: "instagram",
+    width: 62,
+    height: 142,
+    initialX: 61,
+    initialY: 26,
+    vx: 0,
+    vy: -18,
+    zIndex: 1,
+    handle: "@edit",
+    label: "2026",
+    sublabel: "STORY",
+    visibilityClass: "hidden lg:block",
+  },
+
+  // 11 — Tiny distant postage-stamp (X micro tag)
+  {
+    id: "right-mini-stamp",
+    kind: "mini-stamp",
+    platform: "x",
+    width: 38,
+    height: 54,
+    initialX: 72,
+    initialY: 69,
+    vx: -9,
+    vy: -13,
+    zIndex: 3,
+    label: "04",
+    visibilityClass: "hidden sm:block",
+  },
+
+  // 12 — Far-right tall portrait bleeding off edge (Instagram travel post)
+  {
+    id: "far-right-tall",
+    kind: "ig-post",
+    platform: "instagram",
+    width: 234,
+    height: 332,
+    initialX: 83.5,
+    initialY: 46,
+    vx: -15,
+    vy: -5,
+    zIndex: 6,
+    image: imgArchTravel,
+    imagePosition: "object-center",
+    handle: "lisbon.daily",
+    likes: "19.3k",
+    comments: "287",
+    text: "Still morning light across the Tagus courtyard. #lisbon #architecture",
+    visibilityClass: "block",
+  },
+
+  // 13 — Top-right video snippet (YouTube post)
+  {
+    id: "top-right-video",
+    kind: "yt-post",
+    platform: "youtube",
+    width: 176,
+    height: 106,
+    initialX: 78,
+    initialY: 4,
+    vx: -19,
+    vy: 9,
+    zIndex: 4,
+    image: imgArchGeometry,
+    imagePosition: "object-center",
+    duration: "08:14",
+    text: "Inside Minimal Spaces",
+    sublabel: "128k views · 2d ago",
+    visibilityClass: "hidden md:block",
+  },
+
+  // 14 — Top-left X text post
+  {
+    id: "top-left-x-text",
+    kind: "x-post",
+    platform: "x",
+    width: 164,
+    height: 76,
+    initialX: 25,
+    initialY: 7,
+    vx: 15,
+    vy: 6,
+    zIndex: 3,
+    author: "Devon",
+    handle: "@devonships",
+    time: "24m",
+    text: "Consistency compounds faster than any viral spike.",
+    likes: "1.2k",
+    comments: "48",
+    reposts: "190",
+    visibilityClass: "hidden lg:block",
+  },
+
+  // 15 — Upper-right LinkedIn announcement post
+  {
+    id: "upper-right-linkedin",
+    kind: "li-post",
+    platform: "linkedin",
+    width: 152,
+    height: 92,
+    initialX: 68,
+    initialY: 16,
+    vx: -13,
+    vy: 0,
+    zIndex: 2,
+    author: "Kinetix",
+    time: "1d",
+    likes: "1,840",
+    comments: "94",
+    text: "We crossed 14,000 teams scheduling every week.",
+    visibilityClass: "hidden xl:block",
+  },
+
+  // 16 — Edge right drifter (Facebook event photo post)
+  {
+    id: "edge-right-transit",
+    kind: "fb-post",
+    platform: "facebook",
+    width: 132,
+    height: 168,
+    initialX: 95,
+    initialY: 18,
+    vx: -21,
+    vy: 4,
+    zIndex: 3,
+    image: imgMinimalTransit,
+    imagePosition: "object-left",
+    author: "Design Week",
+    time: "Oct 18",
+    likes: "512",
+    comments: "63",
+    text: "Morning keynote doors open at 9am sharp.",
+    visibilityClass: "hidden xl:block",
+  },
+];
