@@ -162,22 +162,36 @@ export const resolvePreviewUrl = async (song: PlayableSong) => {
 
 export const preloadSpotifyPlayer = () => {};
 
+// Identifies the component that started the current clip.
+let owner: string | null = null;
+
 export const stopPlayback = () => {
   playToken += 1;
+  owner = null;
   stopAudio();
   setSnapshot({ trackId: null, playing: false, currentSec: 0 });
 };
 
-export const playClip = (song: PlayableSong | string, startSec = 0) => {
+export const stopOwnedPlayback = (id: string) => {
+  if (owner === id) stopPlayback();
+};
+
+export const playClip = (
+  song: PlayableSong | string,
+  startSec = 0,
+  ownerId?: string,
+) => {
   const track = typeof song === "string" ? { id: song } : song;
 
   if (snapshot.trackId === track.id && snapshot.playing) {
     playToken += 1;
+    owner = null;
     stopAudio();
     setSnapshot({ trackId: track.id, playing: false, currentSec: 0 });
     return;
   }
 
+  owner = ownerId ?? null;
   const token = ++playToken;
   setSnapshot({ trackId: track.id, playing: true, currentSec: startSec });
 

@@ -4,6 +4,7 @@ import {
   generatePost,
   getGenerations,
   getPosts,
+  getSchedulerSongs,
   saveSongs,
   schedulePost,
   searchSongs,
@@ -14,6 +15,7 @@ const postRouter = express.Router();
 
 postRouter.get("/", protect, getPosts);
 postRouter.get("/generations", protect, getGenerations);
+postRouter.get("/songs", protect, getSchedulerSongs);
 postRouter.get("/songs/search", protect, searchSongs);
 postRouter.post("/generations/songs", protect, saveSongs);
 postRouter.post("/", protect, upload.single("media"), schedulePost);

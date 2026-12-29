@@ -1,15 +1,32 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { PLATFORMS } from "../assets/assets";
 import {
   ArrowRightIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ClockIcon,
+  Loader2Icon,
+  MusicIcon,
   SendIcon,
   XIcon,
 } from "lucide-react";
 import api from "../api/axios";
 import toast from "react-hot-toast";
+import SongRecommendations, {
+  SavedSong,
+  type Song,
+} from "../components/SongRecommendations";
+import { stopPlayback } from "../spotifyPlayer";
+
+const PostSongs = ({ songs }: { songs?: Song[] }) =>
+  songs?.length ? (
+    <div className="mt-3 space-y-2 max-w-md">
+      {songs.map((song) => (
+        <SavedSong key={song.id} song={song} />
+      ))}
+    </div>
+  ) : null;
 
 const Scheduler = () => {
   const [posts, setPosts] = useState<any[]>([]);
@@ -19,6 +36,40 @@ const Scheduler = () => {
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const [songs, setSongs] = useState<Song[]>([]);
+  const [songPickerOpen, setSongPickerOpen] = useState(false);
+  const [defaultSongs, setDefaultSongs] = useState<Song[]>([]);
+  const [loadingSongs, setLoadingSongs] = useState(false);
+  const [songsError, setSongsError] = useState("");
+
+  const pickerSongs = useMemo(
+    () => [
+      ...songs,
+      ...defaultSongs.filter((d) => !songs.some((s) => s.id === d.id)),
+    ],
+    [songs, defaultSongs],
+  );
+
+  const openSongPicker = async () => {
+    stopPlayback();
+    setSongPickerOpen(true);
+    if (defaultSongs.length || loadingSongs) return;
+    setLoadingSongs(true);
+    setSongsError("");
+    try {
+      const { data } = await api.get<Song[]>("/api/posts/songs");
+      setDefaultSongs(data);
+    } catch (error: any) {
+      setSongsError(error?.response?.data?.message || error.message);
+    } finally {
+      setLoadingSongs(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!songPickerOpen) return;
+    return () => stopPlayback();
+  }, [songPickerOpen]);
 
   const fetchPosts = useCallback(async () => {
     try {
@@ -33,6 +84,8 @@ const Scheduler = () => {
   useEffect(() => {
     void fetchPosts();
   }, [fetchPosts]);
+
+  useEffect(() => () => stopPlayback(), []);
 
   // Automatically refresh posts as soon as a scheduled post becomes due.
   useEffect(() => {
@@ -101,6 +154,7 @@ const Scheduler = () => {
     formData.append("status", "scheduled");
     formData.append("platforms", JSON.stringify(selectedPlatforms));
     if (mediaFile) formData.append("media", mediaFile);
+    if (songs.length) formData.append("songs", JSON.stringify(songs));
 
     setLoading(true);
 
@@ -114,6 +168,7 @@ const Scheduler = () => {
       setScheduledTime("");
       setSelectedPlatforms([]);
       setMediaFile(null);
+      setSongs([]);
 
       await fetchPosts();
     } catch (error: any) {
@@ -219,6 +274,51 @@ const Scheduler = () => {
                 </label>
               )}
             </div>
+            {/* Song */}
+            <div>
+              <label className="block text-xs font-semibold text-muted uppercase tracking-widest mb-2">
+                Song (optional)
+              </label>
+              {songs.length ? (
+                <div className="space-y-2">
+                  {songs.map((song) => (
+                    <div key={song.id} className="flex items-center gap-2">
+                      <div className="flex-1 min-w-0">
+                        <SavedSong song={song} />
+                      </div>
+                      <button
+                        type="button"
+                        title="Remove song"
+                        onClick={() =>
+                          setSongs((prev) =>
+                            prev.filter((s) => s.id !== song.id),
+                          )
+                        }
+                        className="size-7 shrink-0 rounded-full text-muted hover:bg-danger/10 hover:text-danger flex items-center justify-center transition-colors"
+                      >
+                        <XIcon className="size-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={openSongPicker}
+                    className="text-xs text-accent hover:underline"
+                  >
+                    Change selection
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openSongPicker}
+                  className="w-full flex items-center justify-center gap-2 py-3.5 border-2 border-dashed border-fg/10 rounded-2xl text-sm text-muted hover:border-fg/25 hover:bg-fg/[0.03] hover:text-fg transition-all"
+                >
+                  <MusicIcon className="size-4" />
+                  Add a song
+                </button>
+              )}
+            </div>
             {/* Date & Time */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -321,6 +421,7 @@ const Scheduler = () => {
                   <p className="text-sm text-fg/70 line-clamp-2 max-w-md">
                     {post.content}
                   </p>
+                  <PostSongs songs={post.songs} />
                 </div>
               ))
             )}
@@ -373,12 +474,65 @@ const Scheduler = () => {
                   <p className="text-sm text-fg/70 line-clamp-2 max-w-4/5">
                     {post.content}
                   </p>
+                  <PostSongs songs={post.songs} />
                 </div>
               ))
             )}
           </div>
         </div>
       </div>
+
+      {songPickerOpen &&
+        createPortal(
+          <div
+            onClick={() => setSongPickerOpen(false)}
+            className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Choose a song"
+              onClick={(e) => e.stopPropagation()}
+              className="bg-surface text-fg rounded-3xl shadow-2xl w-full max-w-2xl border border-fg/10 overflow-hidden flex flex-col max-h-[min(720px,90vh)] animate-reveal"
+            >
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-fg/5">
+                <MusicIcon className="size-4 text-accent" />
+                <h3 className="font-medium tracking-tight">Choose a song</h3>
+                <button
+                  type="button"
+                  title="Close"
+                  onClick={() => setSongPickerOpen(false)}
+                  className="ml-auto p-2 rounded-full hover:bg-fg/10 text-muted hover:text-fg transition-colors"
+                >
+                  <XIcon className="size-4" />
+                </button>
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5">
+                {loadingSongs ? (
+                  <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted">
+                    <Loader2Icon className="size-4 animate-spin" />
+                    Loading songs...
+                  </div>
+                ) : (
+                  <>
+                    <SongRecommendations
+                      songs={pickerSongs}
+                      initialSongs={songs}
+                      onPick={(picked) => {
+                        setSongs(picked);
+                        setSongPickerOpen(false);
+                      }}
+                    />
+                    {songsError && (
+                      <p className="text-xs text-danger mt-3">{songsError}</p>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

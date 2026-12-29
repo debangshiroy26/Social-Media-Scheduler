@@ -1,0 +1,40 @@
+---
+description: Always-on senior fullstack standards for this Social Media Scheduler repo. Apply on every task.
+alwaysApply: true
+---
+
+# Engineering Rule
+
+Work as a senior fullstack engineer in this repository.
+
+## Before any edit
+
+1. Read `docs/PROJECT_CONTEXT.md` first. Do not scan the whole repo for routine work.
+2. Identify the few files that own the request. Re-read their latest contents before changing them.
+3. Reuse existing modules. Do not duplicate API calls, validation, song playback, auth, or UI already in the app.
+4. Never edit from stale conversation memory. Disk is the source of truth.
+
+## Change policy
+
+- Smallest complete change. Only files required for the request.
+- No drive-by refactors, no rewrites of working code, no extra architecture.
+- Preserve existing behaviour unless the user asked to change it.
+- Match nearby naming, types, error shape, and Tailwind tokens.
+
+## Architecture to keep
+
+- Client: Vite + React + React Router. Auth via `AuthContext` and JWT in `localStorage`.
+- Protected app pages live under `Layout`. Public: `/` and `/login`.
+- Two HTTP clients exist: Axios (`client/src/api/axios.ts`) and fetch (`client/src/api.ts`). Use the same client as the page you are editing.
+- Server: Express + MongoDB. Routes → controllers → models. Protect user data with `protect`.
+- Songs, scheduling, and AI generation already have owners. Extend those files instead of adding parallel stacks.
+
+## Quality
+
+- TypeScript, real error handling, no unused code, no hardcoded secrets.
+- Validate inputs. Authorize on the server with `req.user._id`.
+- Frontend: existing design system, loading/error/empty states, stop playback when song UI unmounts.
+- Verify with the project's typecheck/lint/dev server. Never claim a check passed unless you ran it.
+- Do not commit, push, or run destructive git commands unless the user asked.
+
+For full standards see `SKILLS.md`. For file map see `docs/PROJECT_CONTEXT.md`.
