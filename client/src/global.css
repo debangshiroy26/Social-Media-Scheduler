@@ -5,38 +5,38 @@
 
 /* ---------- Colour tokens (see design.md) ---------- */
 :root {
-    --background: #fafafa;
-    --surface: #ffffff;
-    --surface-highlight: #f4f4f5;
-    --border: #e4e4e7;
-    --text-primary: #0a0a0a;
-    --text-secondary: #525252;
-    --accent-purple: #9333ea;
-    --accent-green: #16a34a;
-    --danger: #dc2626;
-    --warning: #b45309;
-    --inverse: #0a0a0a;
-    --inverse-text: #ffffff;
-    --glow: rgba(147, 51, 234, 0.12);
-    --scrollbar: #d4d4d8;
+    --background: #f5f2ec;
+    --surface: #fcfbf8;
+    --surface-highlight: #ebe6dc;
+    --border: #ddd6c8;
+    --text-primary: #171512;
+    --text-secondary: #686156;
+    --accent-purple: #8c6a3d;
+    --accent-green: #2f6f4e;
+    --danger: #b43c3c;
+    --warning: #9a6720;
+    --inverse: #171512;
+    --inverse-text: #f5f2ec;
+    --glow: rgba(140, 106, 61, 0.06);
+    --scrollbar: #cbc2b2;
     color-scheme: light;
 }
 
 .dark {
-    --background: #030303;
-    --surface: #0a0a0a;
-    --surface-highlight: #121212;
-    --border: #222222;
-    --text-primary: #ededed;
-    --text-secondary: #a5a5a5;
-    --accent-purple: #a855f7;
-    --accent-green: #4ade80;
-    --danger: #f87171;
-    --warning: #fbbf24;
-    --inverse: #ffffff;
-    --inverse-text: #000000;
-    --glow: rgba(88, 28, 135, 0.18);
-    --scrollbar: #333333;
+    --background: #0d0c0b;
+    --surface: #151412;
+    --surface-highlight: #1e1c19;
+    --border: #2a2722;
+    --text-primary: #f2eee6;
+    --text-secondary: #9c9487;
+    --accent-purple: #c8a97e;
+    --accent-green: #5ca37d;
+    --danger: #e07a7a;
+    --warning: #d8a962;
+    --inverse: #f2eee6;
+    --inverse-text: #12110f;
+    --glow: rgba(200, 169, 126, 0.07);
+    --scrollbar: #332f29;
     color-scheme: dark;
 }
 
