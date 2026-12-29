@@ -20,6 +20,20 @@ const postSchema = new mongoose.Schema(
         ],
       },
     ],
+    songs: [
+      {
+        _id: false,
+        id: String,
+        name: String,
+        artists: String,
+        album: String,
+        image: String,
+        url: String,
+        durationMs: Number,
+        startSec: Number,
+        previewUrl: String,
+      },
+    ],
     scheduledFor: { type: Date, required: true },
     status: {
       type: String,

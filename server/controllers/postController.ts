@@ -275,6 +275,42 @@ export const searchSongs = async (
   }
 };
 
+let defaultSongs: { tracks: any[]; expiresAt: number } = {
+  tracks: [],
+  expiresAt: 0,
+};
+
+// Default and searched songs for the Scheduler song picker
+// GET /api/posts/songs
+export const getSchedulerSongs = async (
+  req: AuthRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const query = String(req.query.q || "").trim().slice(0, 100);
+    if (query) {
+      res.json(await searchSpotifyTracks(query, 10, false));
+      return;
+    }
+    if (!defaultSongs.tracks.length || Date.now() > defaultSongs.expiresAt) {
+      const year = new Date().getFullYear();
+      const tracks = await searchSpotifyTracks(
+        `genre:pop year:${year - 1}-${year}`,
+        10,
+        false,
+      );
+      defaultSongs = { tracks, expiresAt: Date.now() + 60 * 60 * 1000 };
+    }
+    res.json(defaultSongs.tracks);
+  } catch (error: any) {
+    res.status(502).json({
+      message: error?.message?.startsWith("Spotify credentials")
+        ? error.message
+        : "Could not load songs. Please try again.",
+    });
+  }
+};
+
 // Attach selected songs to an existing post generation
 // POST /api/posts/generations/songs
 export const saveSongs = async (
@@ -345,7 +381,7 @@ export const schedulePost = async (
   res: Response,
 ): Promise<void> => {
   try {
-    const { content, platforms, scheduledFor, status } = req.body;
+    const { content, platforms, scheduledFor, status, songs } = req.body;
 
     // Parse platforms if it comes as a stringified array from FormData
     let parsedPlatforms = platforms;
@@ -365,12 +401,15 @@ export const schedulePost = async (
       mediaType = req.file.mimetype.startsWith("video") ? "video" : "image";
     }
 
+    const parsedSongs = typeof songs === "string" ? JSON.parse(songs) : songs;
+
     const post = await Post.create({
       user: req.user._id,
       content,
       platforms: parsedPlatforms,
       mediaUrl,
       mediaType,
+      songs: Array.isArray(parsedSongs) ? parsedSongs : [],
       scheduledFor,
       status,
     });

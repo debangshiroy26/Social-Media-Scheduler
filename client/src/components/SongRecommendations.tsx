@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   BookmarkCheckIcon,
   BookmarkIcon,
@@ -12,6 +12,7 @@ import {
   playClip,
   preloadSpotifyPlayer,
   resolvePreviewUrl,
+  stopOwnedPlayback,
   useSpotifyPlayer,
 } from "../spotifyPlayer";
 
@@ -160,25 +161,39 @@ const SongRecommendations = ({
   songs,
   generationId,
   onSaved,
+  onPick,
+  initialSongs = [],
 }: {
   songs: Song[];
   generationId?: string | null;
-  onSaved: (generation: any) => void;
+  onSaved?: (generation: any) => void;
+  // Scheduler mode: hand the chosen songs back instead of saving them.
+  onPick?: (songs: Song[]) => void;
+  initialSongs?: Song[];
 }) => {
   const { trackId, playing } = useSpotifyPlayer();
+  const pickMode = !!onPick;
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Song[]>([]);
-  const [searching, setSearching] = useState(false);
+  const [searchedTerm, setSearchedTerm] = useState("");
   const [searchError, setSearchError] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
-  const [knownSongs, setKnownSongs] = useState<Record<string, Song>>({});
-  const [starts, setStarts] = useState<Record<string, number>>({});
+  const [selected, setSelected] = useState<string[]>(() =>
+    initialSongs.map((s) => s.id),
+  );
+  const [knownSongs, setKnownSongs] = useState<Record<string, Song>>(() =>
+    Object.fromEntries(initialSongs.map((s) => [s.id, s])),
+  );
+  const [starts, setStarts] = useState<Record<string, number>>(() =>
+    Object.fromEntries(initialSongs.map((s) => [s.id, s.startSec || 0])),
+  );
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
   const searchId = useRef(0);
 
   const searchingActive = query.trim().length > 0;
+  const canSearch = searchingActive && (!!generationId || pickMode);
+  const searching = canSearch && searchedTerm !== query.trim();
   const visibleSongs = searchingActive ? results : songs;
 
   useEffect(() => {
@@ -197,19 +212,22 @@ const SongRecommendations = ({
 
   useEffect(() => {
     const term = query.trim();
-    if (!term || !generationId) {
+    const id = ++searchId.current;
+    if (!term || (!generationId && !pickMode)) {
       setResults([]);
-      setSearching(false);
+      setSearchedTerm("");
       setSearchError("");
       return;
     }
-    const id = ++searchId.current;
-    setSearching(true);
+    setSearchedTerm("");
     setSearchError("");
     const timer = window.setTimeout(async () => {
       try {
+        const q = encodeURIComponent(term);
         const found = await api<Song[]>(
-          `/api/posts/songs/search?q=${encodeURIComponent(term)}&generationId=${generationId}`,
+          pickMode
+            ? `/api/posts/songs?q=${q}`
+            : `/api/posts/songs/search?q=${q}&generationId=${generationId}`,
         );
         if (id !== searchId.current) return;
         setResults(found);
@@ -228,11 +246,11 @@ const SongRecommendations = ({
         setResults([]);
         setSearchError(err.message || "Could not search songs.");
       } finally {
-        if (id === searchId.current) setSearching(false);
+        if (id === searchId.current) setSearchedTerm(term);
       }
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [query, generationId]);
+  }, [query, generationId, pickMode]);
 
   const toggleSelect = (song: Song) => {
     setSaved(false);
@@ -245,6 +263,14 @@ const SongRecommendations = ({
   };
 
   const handleSave = async () => {
+    const chosen = selected
+      .map((id) => knownSongs[id])
+      .filter(Boolean)
+      .map((s) => ({ ...s, startSec: starts[s.id] || 0 }));
+    if (onPick) {
+      onPick(chosen);
+      return;
+    }
     if (!generationId) {
       setError("Generate a post first, then save songs onto it.");
       return;
@@ -256,13 +282,10 @@ const SongRecommendations = ({
         method: "POST",
         body: {
           generationId,
-          songs: selected
-            .map((id) => knownSongs[id])
-            .filter(Boolean)
-            .map((s) => ({ ...s, startSec: starts[s.id] || 0 })),
+          songs: chosen,
         },
       });
-      onSaved(generation);
+      onSaved?.(generation);
       setSaved(true);
     } catch (err: any) {
       setError(err.message);
@@ -418,8 +441,11 @@ const SongRecommendations = ({
 
 export const SavedSong = ({ song }: { song: Song }) => {
   const { trackId, playing } = useSpotifyPlayer();
+  const ownerId = useId();
   const isCurrent = trackId === song.id;
   const start = song.startSec || 0;
+
+  useEffect(() => () => stopOwnedPlayback(ownerId), [ownerId]);
 
   useEffect(() => {
     preloadSpotifyPlayer();
@@ -446,7 +472,8 @@ export const SavedSong = ({ song }: { song: Song }) => {
         </div>
       </a>
       <button
-        onClick={() => playClip(song, start)}
+        type="button"
+        onClick={() => playClip(song, start, ownerId)}
         title={isCurrent && playing ? "Pause" : "Play preview"}
         className="size-8 shrink-0 rounded-full bg-fg/5 border border-fg/10 text-fg flex items-center justify-center hover:bg-inverse hover:text-inverse-fg transition"
       >

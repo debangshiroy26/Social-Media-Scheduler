@@ -223,6 +223,7 @@ const AIComposer = () => {
           platforms: selectedPlatforms,
           scheduledFor,
           status: "scheduled",
+          songs: activeScheduler.songs || [],
           ...(activeScheduler.mediaUrl && {
             mediaUrl: activeScheduler.mediaUrl,
             mediaType: activeScheduler.mediaType || "image",
