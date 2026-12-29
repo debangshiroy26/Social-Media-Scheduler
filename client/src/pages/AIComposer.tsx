@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 // import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { PLATFORMS } from "../assets/assets";
-import { api } from "../api";
+import api from "../api/axios";
 import SongRecommendations, {
   SavedSong,
   type Song,
@@ -59,7 +59,7 @@ const AIComposer = () => {
 
   const fetchGenerations = async () => {
     try {
-      const data = await api("/api/posts/generations");
+      const { data } = await api.get("/api/posts/generations");
       setGenerations(
         Array.isArray(data)
           ? data
@@ -69,7 +69,7 @@ const AIComposer = () => {
       );
     } catch (err: any) {
       setGenerations([]);
-      setError(err.message);
+      setError(err?.response?.data?.message || err.message);
     }
   };
 
@@ -116,15 +116,12 @@ const AIComposer = () => {
     setPrompt("");
     setMessages((prev) => [...prev, { role: "user", content: text }]);
     try {
-      const reply = await api("/api/posts/generate", {
-        method: "POST",
-        body: {
-          prompt: text,
-          tone,
-          generateImage,
-          generationId: lastGenerationId,
-          history: messages.map(({ role, content }) => ({ role, content })),
-        },
+      const { data: reply } = await api.post("/api/posts/generate", {
+        prompt: text,
+        tone,
+        generateImage,
+        generationId: lastGenerationId,
+        history: messages.map(({ role, content }) => ({ role, content })),
       });
 
       // Songs are chosen from the music modal and saved onto the generated post
@@ -172,7 +169,7 @@ const AIComposer = () => {
     } catch (err: any) {
       setMessages((prev) => prev.slice(0, -1));
       setPrompt(text);
-      setError(err.message);
+      setError(err?.response?.data?.message || err.message);
     } finally {
       setLoading(false);
     }
@@ -216,19 +213,16 @@ const AIComposer = () => {
 
     setScheduling(true);
     try {
-      await api("/api/posts", {
-        method: "POST",
-        body: {
-          content: activeScheduler.content,
-          platforms: selectedPlatforms,
-          scheduledFor,
-          status: "scheduled",
-          songs: activeScheduler.songs || [],
-          ...(activeScheduler.mediaUrl && {
-            mediaUrl: activeScheduler.mediaUrl,
-            mediaType: activeScheduler.mediaType || "image",
-          }),
-        },
+      await api.post("/api/posts", {
+        content: activeScheduler.content,
+        platforms: selectedPlatforms,
+        scheduledFor,
+        status: "scheduled",
+        songs: activeScheduler.songs || [],
+        ...(activeScheduler.mediaUrl && {
+          mediaUrl: activeScheduler.mediaUrl,
+          mediaType: activeScheduler.mediaType || "image",
+        }),
       });
       toast.success("Post scheduled!");
       stopPlayback();
@@ -237,7 +231,11 @@ const AIComposer = () => {
       setScheduledDate("");
       setScheduledTime("");
     } catch (err: any) {
-      toast.error(err.message || "Could not schedule the post.");
+      toast.error(
+        err?.response?.data?.message ||
+          err.message ||
+          "Could not schedule the post.",
+      );
     } finally {
       setScheduling(false);
     }

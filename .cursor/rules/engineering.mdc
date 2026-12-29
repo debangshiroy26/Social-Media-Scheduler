@@ -25,7 +25,7 @@ Work as a senior fullstack engineer in this repository.
 
 - Client: Vite + React + React Router. Auth via `AuthContext` and JWT in `localStorage`.
 - Protected app pages live under `Layout`. Public: `/` and `/login`.
-- Two HTTP clients exist: Axios (`client/src/api/axios.ts`) and fetch (`client/src/api.ts`). Use the same client as the page you are editing.
+- App HTTP: Axios (`client/src/api/axios.ts`) with `VITE_API_BASE_URL`. Do not add relative fetch `/api` calls (Vercel SPA POST → 405).
 - Server: Express + MongoDB. Routes → controllers → models. Protect user data with `protect`.
 - Songs, scheduling, and AI generation already have owners. Extend those files instead of adding parallel stacks.
 

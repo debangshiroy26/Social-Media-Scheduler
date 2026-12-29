@@ -26,8 +26,8 @@ Social-Media-Scheduler/
     src/pages/            Home, Login, Dashboard, Accounts, Scheduler, AIComposer
     src/components/       Layout, Sidebar, song + account UI, marketing Home/*
     src/context/          AuthContext
-    src/api.ts            fetch helper (AI Composer / songs)
-    src/api/axios.ts      Axios instance (most authenticated pages)
+    src/api.ts            leftover fetch helper (unused by pages)
+    src/api/axios.ts      Axios instance (all app pages)
     src/spotifyPlayer.ts  shared HTMLAudioElement clip player
   server/
     server.ts             Express entry
@@ -47,8 +47,8 @@ Monorepo-style two-package app, not a monorepo tool.
 - Browser talks to Express `/api/*`.
 - Vite dev server proxies `/api` and `/uploads` to `http://localhost:3001`.
 - Server default `PORT` is 3000 if env is unset; this machine commonly sets `PORT=3001`.
-- Axios `baseURL` is `import.meta.env.VITE_API_BASE_URL` or `http://localhost:3000` — a port mismatch causes 404/HTML from another app on 3000.
-- Fetch helper uses `VITE_API_URL` or a relative path (Vite proxy).
+- Axios `baseURL` is `import.meta.env.VITE_API_BASE_URL` or `http://localhost:3000` — a port mismatch causes 404/HTML from another app on 3000. App pages (including AI Composer) use this client.
+- `client/src/api.ts` is an unused fetch helper (`VITE_API_URL` or relative). Relative `/api` POSTs on the Vercel SPA rewrite return 405.
 
 ## 5. Frontend architecture
 
@@ -97,7 +97,7 @@ Mongoose models (no migrations):
 - `protect` reads `Authorization: Bearer`, loads user without password, sets `req.user`.
 - Client: `login()` stores `user` JSON and `token` separately in `localStorage`, sets Axios default header.
 - `isAuthenticated` is `!!token`.
-- Fetch helper (`api.ts`) sends `localStorage.token` or `user.token`; on **401 with a token** it clears storage and redirects to `/login`.
+- Axios sends the token via `AuthContext` default header. The unused fetch helper in `api.ts` still has a 401 logout path.
 - There is no role system. All protected data is scoped by `req.user._id`.
 
 ## 9. API communication and data flow
@@ -110,7 +110,7 @@ Mongoose models (no migrations):
 
 **Song pick (scheduler compose)**: `GET /api/posts/songs` (defaults) or `?q=` (search). Selected songs go on `POST /api/posts` as JSON (or FormData field `songs`).
 
-**Schedule from AI Composer**: JSON `POST /api/posts` with content, platforms, scheduledFor, status `scheduled`, optional mediaUrl/mediaType, `songs`.
+**Schedule from AI Composer**: Axios JSON `POST /api/posts` with content, platforms, scheduledFor, status `scheduled`, optional mediaUrl/mediaType, `songs`.
 
 **Schedule from Scheduler page**: `multipart/form-data` via Axios (content, platforms JSON, scheduledFor, status, optional file, optional songs JSON). Files go through Multer memory storage then `saveMedia` → Cloudinary.
 
@@ -131,7 +131,7 @@ Mongoose models (no migrations):
 | --- | --- |
 | `client/src/context/AuthContext.tsx` | Session restore, login/logout, Axios header |
 | `client/src/api/axios.ts` | Axios instance |
-| `client/src/api.ts` | fetch + 401 logout |
+| `client/src/api.ts` | leftover fetch helper (unused) |
 | `client/src/pages/AIComposer.tsx` | Generate, song modal, schedule-from-generation |
 | `client/src/pages/Scheduler.tsx` | Manual compose, song picker, queues |
 | `client/src/components/SongRecommendations.tsx` | Search/select/trim/save or `onPick` |
@@ -169,7 +169,7 @@ Mongoose models (no migrations):
 
 **Server (`server/.env`) — names only:** `PORT`, `MONGODB_URI`, `JWT_SECRET`, `ZERNIO_API_KEY`, `GROQ_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, optional `CLOUDINARY_URL`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`. `LEONARDO_API_KEY` may appear in env but is unused in current source.
 
-**Client (`client/.env`):** `VITE_API_BASE_URL` (Axios), optional `VITE_API_URL` (fetch helper).
+**Client (`client/.env`):** `VITE_API_BASE_URL` (Axios). Optional unused `VITE_API_URL` remains only if the fetch helper is called.
 
 Never copy values into git, docs, or chat.
 
@@ -196,7 +196,7 @@ There is **no** Jest/Vitest/Playwright/Cypress suite. Verification is typecheck,
 
 ## 17. Important architectural decisions
 
-- **Two HTTP clients** on purpose of history, not design: prefer Axios on Dashboard/Accounts/Scheduler/Login; fetch `api()` on AI Composer and SongRecommendations. When adding a call, follow the file you are in.
+- **Axios for app APIs.** Login, Dashboard, Accounts, Scheduler, AI Composer, and SongRecommendations use `client/src/api/axios.ts` (`VITE_API_BASE_URL`). Production client builds must set that to the Express host; a relative `/api` POST on the Vercel SPA rewrite returns 405.
 - **Generations vs Posts**: AI drafts are `Generation` documents. Scheduling copies content/media/songs onto a `Post`.
 - **Song clips are 30 seconds** (`startSec` + player `CLIP_MS`). Spotify does not supply full commercial files; previews come from Spotify/`preview_url` or iTunes, with Audius as a best-effort full-track match in the player.
 - **Composer song search is gated** on `generationId`. Scheduler song search is not.
