@@ -34,6 +34,7 @@ const Scheduler = () => {
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
+  const [connectedPlatforms, setConnectedPlatforms] = useState<string[]>([]);
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [songs, setSongs] = useState<Song[]>([]);
@@ -80,10 +81,24 @@ const Scheduler = () => {
     }
   }, []);
 
+  const fetchAccounts = useCallback(async () => {
+    try {
+      const { data } = await api.get("/api/accounts");
+      setConnectedPlatforms(
+        data
+          .filter((account: any) => account.status === "connected")
+          .map((account: any) => account.platform),
+      );
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error.message);
+    }
+  }, []);
+
   // Load the current server state whenever the Scheduler mounts.
   useEffect(() => {
     void fetchPosts();
-  }, [fetchPosts]);
+    void fetchAccounts();
+  }, [fetchPosts, fetchAccounts]);
 
   useEffect(() => () => stopPlayback(), []);
 
@@ -122,10 +137,12 @@ const Scheduler = () => {
   const scheduled = posts.filter((p) => p.status === "scheduled");
   const published = posts.filter((p) => p.status === "published");
 
-  const togglePlatform = (id: string) =>
+  const togglePlatform = (id: string) => {
+    if (!connectedPlatforms.includes(id)) return;
     setSelectedPlatforms((prev) =>
       prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id],
     );
+  };
 
   const handleSchedule = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -197,13 +214,24 @@ const Scheduler = () => {
               </label>
               <div className="flex flex-wrap gap-3">
                 {PLATFORMS.map((p) => {
-                  const active = selectedPlatforms.includes(p.id);
+                  const isConnected = connectedPlatforms.includes(p.id);
+                  const active =
+                    isConnected && selectedPlatforms.includes(p.id);
                   return (
                     <button
                       key={p.id}
                       type="button"
+                      disabled={!isConnected}
+                      title={
+                        isConnected ? p.name : `${p.name} (not connected)`
+                      }
                       onClick={() => togglePlatform(p.id)}
-                      className={`flex items-center gap-1.5 p-3 rounded-full border transition-all duration-150 ${active ? "bg-inverse border-inverse text-inverse-fg scale-103" : "border-fg/10 text-muted hover:border-fg/20 hover:text-fg"}`}
+                      className={`flex items-center gap-1.5 p-3 rounded-full border transition-all duration-150 ${!isConnected
+                          ? "border-fg/5 text-muted/40 opacity-40 cursor-not-allowed"
+                          : active
+                            ? "bg-inverse border-inverse text-inverse-fg scale-103"
+                            : "border-fg/10 text-muted hover:border-fg/20 hover:text-fg"
+                        }`}
                     >
                       <p.icon className="size-4.5" />
                     </button>
