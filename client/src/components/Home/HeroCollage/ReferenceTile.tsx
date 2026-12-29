@@ -62,10 +62,10 @@ const ReferenceTile = memo(function ReferenceTile({ tile }: ReferenceTileProps) 
   };
 
   const shadowClass =
-    "shadow-[0_14px_30px_-10px_rgba(0,0,0,0.22)] dark:shadow-[0_18px_38px_-12px_rgba(0,0,0,0.68)]";
+    "ring-1 ring-black/[0.12] dark:ring-white/[0.18] shadow-[0_24px_55px_-12px_rgba(0,0,0,0.34),0_8px_20px_-6px_rgba(0,0,0,0.18),0_0_24px_-6px_rgba(147,51,234,0.14)] dark:shadow-[0_28px_68px_-10px_rgba(0,0,0,0.96),0_0_34px_-4px_rgba(168,85,247,0.3),0_0_12px_-2px_rgba(255,255,255,0.08)]";
 
   const cardSurface =
-    "bg-white dark:bg-[#111113] text-[#141413] dark:text-[#f2f1ec]";
+    "bg-white dark:bg-[#17171c] text-[#141413] dark:text-[#f5f4f0]";
 
   switch (tile.kind) {
     /* Instagram photo post (header + real photo + caption/likes) */
@@ -326,7 +326,7 @@ const ReferenceTile = memo(function ReferenceTile({ tile }: ReferenceTileProps) 
       return (
         <div
           style={frameStyle}
-          className={`flex flex-col justify-between overflow-hidden rounded-none bg-[#e11d2a] text-white p-1.5 select-none ${shadowClass}`}
+          className={`flex flex-col justify-between overflow-hidden rounded-none bg-[#e11d2a] text-white p-1.5 select-none ring-1 ring-white/25 shadow-[0_22px_50px_-8px_rgba(225,29,42,0.48),0_0_24px_-4px_rgba(225,29,42,0.38)]`}
         >
           <div className="flex items-center justify-between">
             <span className="text-[7px] font-bold tracking-[0.14em]">{tile.label}</span>
@@ -343,7 +343,7 @@ const ReferenceTile = memo(function ReferenceTile({ tile }: ReferenceTileProps) 
       return (
         <div
           style={frameStyle}
-          className={`flex flex-col items-center justify-between overflow-hidden rounded-none bg-[#101010] text-white py-2.5 px-1.5 select-none ${shadowClass}`}
+          className={`flex flex-col items-center justify-between overflow-hidden rounded-none bg-[#17171d] text-white py-2.5 px-1.5 select-none ${shadowClass}`}
         >
           <SiInstagram className="size-2.5 text-white/85" />
           <span className="text-[7px] opacity-65">{tile.handle}</span>
