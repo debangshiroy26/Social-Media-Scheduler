@@ -642,13 +642,14 @@ const AIComposer = () => {
                 <SongRecommendations
                   songs={recommendedSongs}
                   generationId={lastGenerationId}
-                  onSaved={(generation) =>
+                  onSaved={(generation) => {
                     setGenerations((prev) =>
                       prev.map((g) =>
                         g._id === generation._id ? generation : g,
                       ),
-                    )
-                  }
+                    );
+                    setSongModalOpen(false);
+                  }}
                 />
                 {!recommendedSongs.length && songsError && (
                   <p className="text-xs text-danger mt-3">{songsError}</p>
