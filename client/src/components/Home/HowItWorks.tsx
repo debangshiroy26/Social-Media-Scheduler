@@ -1,325 +1,296 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
-import {
-  AIComposerGuideMockup,
-  ConnectAccountsGuideMockup,
-  DashboardGuideMockup,
-  SchedulerGuideMockup,
-  SignInGuideMockup,
-} from "./HowItWorks/PanelMockups";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import BrandStoryCanvas from "./HowItWorks/BrandStoryCanvas";
+import { StepVisual } from "./HowItWorks/StepVisuals";
 
-interface WalkthroughStep {
-  number: string;
-  routeHint: string;
-  label: string;
-  headline: string;
-  stepsList: string[];
-  panelBg: string;
-  accentText: string;
-  borderTint: string;
-  mockup: ReactNode;
-}
+gsap.registerPlugin(ScrollTrigger);
 
-const STEPS: WalkthroughStep[] = [
+const STORY_STEPS = [
   {
-    number: "01",
-    routeHint: "/login → /dashboard",
-    label: "Step 01 · Sign In",
-    headline: "Open your unified workspace.",
-    stepsList: [
-      "Click Get Started in the navbar to sign in or create a free account.",
-      "Use the left sidebar to switch between Dashboard, Accounts, Scheduler, and AI Composer.",
-      "No credit card or complex onboarding required.",
-    ],
-    panelBg: "bg-[#181a1f]",
-    accentText: "text-[#c8a97e]",
-    borderTint: "border-[#c8a97e]/20",
-    mockup: <SignInGuideMockup />,
+    num: "01",
+    title: "Connect Your Platforms",
+    body: "Select the social media platforms where you want to publish your content. Manage your connected accounts from one place.",
   },
   {
-    number: "02",
-    routeHint: "Menu → Accounts",
-    label: "Step 02 · Connect Accounts",
-    headline: "Link every social profile once.",
-    stepsList: [
-      "Open Accounts from the sidebar and click Connect Account.",
-      "Select Instagram, LinkedIn, Facebook, or X / Twitter.",
-      "Authorize safely — each profile shows a live Connected badge.",
-    ],
-    panelBg: "bg-[#211a14]",
-    accentText: "text-[#d4b483]",
-    borderTint: "border-[#d4b483]/20",
-    mockup: <ConnectAccountsGuideMockup />,
+    num: "02",
+    title: "Create Your Post",
+    body: "Write and compose your social media content directly in the scheduler.",
   },
   {
-    number: "03",
-    routeHint: "Menu → AI Composer",
-    label: "Step 03 · Create Content",
-    headline: "Turn a prompt into a ready post.",
-    stepsList: [
-      "Open AI Composer and describe the post you want to share.",
-      "Pick a tone to generate an on-brand caption, hashtags, and visual.",
-      "Review the preview, edit freely, and send it straight to Scheduler.",
-    ],
-    panelBg: "bg-[#14201c]",
-    accentText: "text-[#8fd1ae]",
-    borderTint: "border-[#5ca37d]/25",
-    mockup: <AIComposerGuideMockup />,
+    num: "03",
+    title: "Add Your Media",
+    body: "Upload an image or video to make your post more engaging. Include media when required by the selected platform.",
   },
   {
-    number: "04",
-    routeHint: "Menu → Scheduler",
-    label: "Step 04 · Schedule & Publish",
-    headline: "Pick your time. Choose your feeds.",
-    stepsList: [
-      "In Scheduler, check every connected platform you want to post to.",
-      "Paste or polish your caption and attach your photo or media file.",
-      "Set a date and time to schedule — or publish immediately in one click.",
-    ],
-    panelBg: "bg-[#141b25]",
-    accentText: "text-[#a4c2e6]",
-    borderTint: "border-[#a4c2e6]/22",
-    mockup: <SchedulerGuideMockup />,
+    num: "04",
+    title: "Choose Your Schedule",
+    body: "Select the date and time when you want your content to go live.",
   },
   {
-    number: "05",
-    routeHint: "Menu → Dashboard",
-    label: "Step 05 · Track Activity",
-    headline: "Watch everything go live smoothly.",
-    stepsList: [
-      "Check Dashboard anytime to see connected accounts and queued posts.",
-      "Review your live activity log confirming every published post.",
-      "Repeat weekly to stay consistent across every audience without stress.",
-    ],
-    panelBg: "bg-[#221618]",
-    accentText: "text-[#deb1b6]",
-    borderTint: "border-[#deb1b6]/22",
-    mockup: <DashboardGuideMockup />,
+    num: "05",
+    title: "Schedule Your Content",
+    body: "Schedule your post and keep your publishing workflow organised.",
+  },
+  {
+    num: "06",
+    title: "Track Your Posts",
+    body: "Keep track of your upcoming and published posts directly from your scheduler.",
   },
 ];
 
-interface ShowcasePanelProps {
-  step: WalkthroughStep;
-  index: number;
-  total: number;
-  progress: MotionValue<number>;
-}
-
-const DesktopPanel = ({ step, index, total, progress }: ShowcasePanelProps) => {
-  const center = index / Math.max(1, total - 1);
-  const spread = 1 / Math.max(1, total - 1);
-
-  const scale = useTransform(
-    progress,
-    [center - spread, center, center + spread],
-    [0.94, 1, 0.94],
-  );
-  const opacity = useTransform(
-    progress,
-    [center - spread, center, center + spread],
-    [0.52, 1, 0.52],
-  );
-
-  return (
-    <motion.article
-      style={{ scale, opacity }}
-      className={`w-[86vw] max-w-[1140px] shrink-0 overflow-hidden rounded-[28px] border ${step.borderTint} ${step.panelBg} p-7 lg:p-11 shadow-[0_32px_80px_-28px_rgba(0,0,0,0.8)]`}
-    >
-      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-        {/* Step-by-step usage guide */}
-        <div className="lg:col-span-5 text-left">
-          <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em]">
-            <span className={`font-mono ${step.accentText}`}>{step.number}</span>
-            <span className="h-px w-7 bg-white/20" />
-            <span className="text-[#c7bfb2]">{step.routeHint}</span>
-          </div>
-          <h3 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-[2.6rem] font-normal tracking-[-0.01em] text-[#f2eee6] leading-[1.04]">
-            {step.headline}
-          </h3>
-          <ol className="mt-5 space-y-2.5 text-sm leading-relaxed text-[#b2aa9d]">
-            {step.stepsList.map((line, i) => (
-              <li key={line} className="flex items-start gap-2.5">
-                <span className={`mt-0.5 font-mono text-[11px] shrink-0 ${step.accentText}`}>
-                  0{i + 1}.
-                </span>
-                <span>{line}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {/* Real app page guide mockup */}
-        <div className="lg:col-span-7">{step.mockup}</div>
-      </div>
-    </motion.article>
-  );
-};
-
-const StaticPanel = ({ step }: { step: WalkthroughStep }) => (
-  <article
-    className={`w-full overflow-hidden rounded-3xl border ${step.borderTint} ${step.panelBg} p-6 sm:p-8 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]`}
-  >
-    <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-      <div className="lg:col-span-5 text-left">
-        <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em]">
-          <span className={`font-mono ${step.accentText}`}>{step.number}</span>
-          <span className="h-px w-7 bg-white/20" />
-          <span className="text-[#c7bfb2]">{step.routeHint}</span>
-        </div>
-        <h3 className="mt-3 font-serif text-2xl sm:text-3xl font-normal tracking-[-0.01em] text-[#f2eee6] leading-[1.06]">
-          {step.headline}
-        </h3>
-        <ol className="mt-4 space-y-2 text-sm leading-relaxed text-[#b2aa9d]">
-          {step.stepsList.map((line, i) => (
-            <li key={line} className="flex items-start gap-2.5">
-              <span className={`mt-0.5 font-mono text-[11px] shrink-0 ${step.accentText}`}>
-                0{i + 1}.
-              </span>
-              <span>{line}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="lg:col-span-7">{step.mockup}</div>
-    </div>
-  </article>
-);
-
 export default function HowItWorks() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [maxTranslate, setMaxTranslate] = useState(0);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const shouldReduceMotion = Boolean(useReducedMotion());
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 28,
-    mass: 0.35,
-  });
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const stepTitleRefs = useRef<(HTMLHeadingElement | null)[]>([]);
+  const stepBodyRefs = useRef<(HTMLParagraphElement | null)[]>([]);
 
   useEffect(() => {
-    if (shouldReduceMotion) return;
+    const pinEl = pinRef.current;
+    const canvas = canvasRef.current;
+    if (!pinEl || !canvas) return;
 
-    const measure = () => {
-      const track = trackRef.current;
-      const viewport = viewportRef.current;
-      if (!track || !viewport) return;
-      const distance = Math.max(0, track.scrollWidth - viewport.clientWidth);
-      setMaxTranslate(distance);
-    };
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (prefersReduced) return;
 
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (trackRef.current) ro.observe(trackRef.current);
-    if (viewportRef.current) ro.observe(viewportRef.current);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [shouldReduceMotion]);
+    const mm = gsap.matchMedia();
 
-  useMotionValueEvent(smoothProgress, "change", (v) => {
-    const idx = Math.min(
-      STEPS.length - 1,
-      Math.max(0, Math.round(v * (STEPS.length - 1))),
-    );
-    setActiveIndex((prev) => (prev === idx ? prev : idx));
-  });
+    mm.add("(min-width: 768px)", () => {
+      const q = gsap.utils.selector(canvas);
+      const stepVisuals = STORY_STEPS.map((_, i) =>
+        q(`[data-story="step-${i + 1}"]`),
+      );
 
-  const x = useTransform(smoothProgress, [0, 1], [0, -maxTranslate]);
+      const titles = stepTitleRefs.current.filter(Boolean) as HTMLHeadingElement[];
+      const bodies = stepBodyRefs.current.filter(Boolean) as HTMLParagraphElement[];
+
+      // Initial deterministic state matching Ofici Studio's per-card 3D perspective drum
+      // (perspective(1100px) translate3d(0, y, z) rotateX(±42deg), opacity 0.4 -> 1 -> 0)
+      stepVisuals.forEach((visual, i) =>
+        gsap.set(visual, {
+          transformPerspective: 1100,
+          transformOrigin: "center center",
+          autoAlpha: i === 0 ? 1 : 0,
+          y: i === 0 ? 0 : 120,
+          z: i === 0 ? 0 : -140,
+          rotationX: i === 0 ? 0 : -42,
+          rotationY: i === 0 ? 0 : -8,
+          rotationZ: i === 0 ? 0 : -1.8,
+          scale: i === 0 ? 1 : 0.94,
+        }),
+      );
+
+      titles.forEach((el, i) =>
+        gsap.set(el, { color: i === 0 ? "#171717" : "#CFCBC4" }),
+      );
+      bodies.forEach((el, i) =>
+        gsap.set(el, { color: i === 0 ? "#52504C" : "#DCD9D2" }),
+      );
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: pinEl,
+          start: "top top",
+          end: "+=460%",
+          pin: true,
+          scrub: 0.65,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      // Subtle Ofici "How we do it" opening editorial settle on Step 01
+      tl.fromTo(
+        stepVisuals[0],
+        {
+          rotationY: -12,
+          rotationX: 6,
+          rotationZ: -2,
+          scale: 0.96,
+        },
+        {
+          rotationY: 0,
+          rotationX: 0,
+          rotationZ: 0,
+          scale: 1,
+          duration: 0.44,
+          ease: "power2.out",
+        },
+        0,
+      );
+
+      // Exact overlapping Ofici 3D perspective transitions across all 6 steps
+      // Both outgoing & incoming cards animate in lockstep so they always overlap smoothly
+      const stepStarts = [0, 0.82, 1.64, 2.46, 3.28, 4.1];
+      for (let i = 1; i < titles.length; i += 1) {
+        const at = stepStarts[i] ?? i * 0.82;
+        const transitionStart = at - 0.16;
+
+        tl.to(
+          stepVisuals[i - 1],
+          {
+            autoAlpha: 0,
+            y: -115,
+            z: -140,
+            rotationX: 42,
+            rotationY: 6,
+            rotationZ: 1.5,
+            scale: 0.94,
+            duration: 0.64,
+            ease: "power2.inOut",
+          },
+          transitionStart,
+        )
+          .fromTo(
+            stepVisuals[i],
+            {
+              autoAlpha: 0,
+              y: 120,
+              z: -140,
+              rotationX: -42,
+              rotationY: -8,
+              rotationZ: -1.8,
+              scale: 0.94,
+            },
+            {
+              autoAlpha: 1,
+              y: 0,
+              z: 0,
+              rotationX: 0,
+              rotationY: 0,
+              rotationZ: 0,
+              scale: 1,
+              duration: 0.64,
+              ease: "power2.inOut",
+              immediateRender: false,
+            },
+            transitionStart,
+          )
+          .to(
+            titles[i - 1],
+            { color: "#85837E", duration: 0.36, ease: "power2.inOut" },
+            transitionStart,
+          )
+          .to(
+            bodies[i - 1],
+            { color: "#A2A09B", duration: 0.36, ease: "power2.inOut" },
+            transitionStart,
+          )
+          .to(
+            titles[i],
+            { color: "#171717", duration: 0.42, ease: "power2.out" },
+            transitionStart + 0.14,
+          )
+          .to(
+            bodies[i],
+            { color: "#52504C", duration: 0.42, ease: "power2.out" },
+            transitionStart + 0.14,
+          );
+      }
+
+      // Hold final step cleanly before unpinning
+      tl.to({}, { duration: 0.5 });
+    });
+
+    return () => mm.revert();
+  }, []);
 
   return (
     <section
       id="how-it-works"
-      className="relative border-t border-line bg-[#0d0c0b] text-[#f2eee6]"
+      ref={sectionRef}
+      className="relative bg-transparent text-[#171717] font-['DM_Sans',sans-serif]"
     >
-      {/* Desktop & tablet: Scroll-driven pinned horizontal guide */}
-      {!shouldReduceMotion && (
-        <div ref={sectionRef} className="relative hidden md:block h-[460vh]">
-          <div
-            ref={viewportRef}
-            className="sticky top-0 flex h-[100svh] w-full flex-col justify-center overflow-hidden"
-          >
-            {/* Visually anchored section header */}
-            <div className="mx-auto w-full max-w-[1140px] px-8 pb-7 lg:pb-9 flex items-end justify-between gap-6">
-              <div>
-                <h2 className="font-serif text-4xl lg:text-6xl font-normal uppercase tracking-[0.04em] text-[#f2eee6] leading-none">
-                  How To Use It
-                </h2>
-                <p className="mt-2.5 text-sm lg:text-[15px] text-[#9c9487]">
-                  Scroll through the five steps to go from sign-in to automated publishing.
-                </p>
-              </div>
+      {/* Desktop & Tablet: Pinned asymmetrical light editorial story */}
+      <div
+        ref={pinRef}
+        className="hidden md:flex h-[100svh] w-full items-center bg-transparent"
+      >
+        <div className="ed-container grid grid-cols-12 items-center gap-10 lg:gap-14">
+          {/* LEFT — Transforming brand guide -> social campaign collage */}
+          <div className="col-span-6">
+            <BrandStoryCanvas ref={canvasRef} />
+          </div>
 
-              <div className="shrink-0 flex flex-col items-end gap-2">
-                <span className="font-mono text-xs tracking-[0.2em] text-[#c8a97e] tabular-nums">
-                  {STEPS[activeIndex]?.number} / 05
-                </span>
-                <div className="h-[2px] w-36 overflow-hidden rounded-full bg-white/10">
-                  <motion.div
-                    style={{ scaleX: smoothProgress, transformOrigin: "left" }}
-                    className="h-full w-full bg-[#c8a97e]"
-                  />
-                </div>
-              </div>
+          {/* RIGHT — Synchronized GSAP-scrubbed progressive typography */}
+          <div className="col-span-6 flex flex-col justify-center">
+            <div className="mb-3 flex items-center gap-2.5 ed-label text-[#85837E]">
+              <span className="size-1.5 rounded-full bg-[#E13D2C]" aria-hidden="true" />
+              <span>Simple setup</span>
             </div>
 
-            {/* Horizontal scroll-linked walkthrough track */}
-            <motion.div
-              ref={trackRef}
-              style={{
-                x,
-                paddingLeft: "max(2rem, calc((100vw - min(86vw, 1140px)) / 2))",
-                paddingRight: "max(2rem, calc((100vw - min(86vw, 1140px)) / 2))",
-              }}
-              className="flex w-max items-center gap-8 lg:gap-12 will-change-transform"
-            >
-              {STEPS.map((step, index) => (
-                <DesktopPanel
-                  key={step.number}
-                  step={step}
-                  index={index}
-                  total={STEPS.length}
-                  progress={smoothProgress}
-                />
+            <h2 className="mb-2 max-w-md text-[1.85rem] lg:text-[2.25rem] xl:text-[2.5rem] font-light tracking-[-0.03em] leading-[1.06] text-[#171717]">
+              Up and running in minutes
+            </h2>
+            <p className="mb-5 max-w-md text-[13.5px] leading-relaxed text-[#85837E]">
+              No complicated onboarding, no steep learning curve. Just connect, create, and grow.
+            </p>
+
+            <div className="space-y-3 lg:space-y-3.5">
+              {STORY_STEPS.map((step, idx) => (
+                <div key={step.num}>
+                  <h3
+                    ref={(el) => {
+                      stepTitleRefs.current[idx] = el;
+                    }}
+                    className="flex items-baseline gap-3 text-[1.15rem] lg:text-[1.4rem] xl:text-[1.55rem] font-light tracking-[-0.03em] leading-[1.15] text-[#171717]"
+                  >
+                    <span className="font-['IBM_Plex_Mono',monospace] text-[10.5px] tracking-[0.14em] shrink-0">
+                      {step.num} —
+                    </span>
+                    <span>{step.title}</span>
+                  </h3>
+                  <p
+                    ref={(el) => {
+                      stepBodyRefs.current[idx] = el;
+                    }}
+                    className="mt-1 pl-9 lg:pl-10 max-w-md text-[12.5px] lg:text-[13.5px] leading-snug text-[#52504C]"
+                  >
+                    {step.body}
+                  </p>
+                </div>
               ))}
-            </motion.div>
+            </div>
           </div>
         </div>
-      )}
+      </div>
 
-      {/* Mobile (and reduced-motion users): clean spacious vertical guide */}
-      <div
-        className={`px-5 py-20 sm:px-8 ${shouldReduceMotion ? "block" : "block md:hidden"}`}
-      >
-        <div className="mx-auto max-w-2xl text-center mb-12">
-          <h2 className="font-serif text-4xl sm:text-5xl font-normal uppercase tracking-[0.04em] text-[#f2eee6] leading-none">
-            How To Use It
+      {/* Mobile: Natural vertical editorial story */}
+      <div className="block md:hidden ed-container py-20 space-y-10">
+        <div>
+          <div className="mb-4 flex items-center gap-2 ed-label text-[#85837E]">
+            <span className="size-1.5 rounded-full bg-[#E13D2C]" aria-hidden="true" />
+            <span>Simple setup</span>
+          </div>
+          <h2 className="text-3xl font-light tracking-[-0.03em] leading-[1.08] text-[#171717]">
+            Up and running in minutes
           </h2>
-          <p className="mt-3 text-sm text-[#9c9487]">
-            Five quick steps from sign-in to automated publishing.
+          <p className="mt-2.5 text-sm leading-relaxed text-[#85837E]">
+            No complicated onboarding, no steep learning curve. Just connect, create, and grow.
           </p>
         </div>
 
-        <div className="mx-auto max-w-4xl space-y-6">
-          {STEPS.map((step) => (
-            <StaticPanel key={step.number} step={step} />
+        <div className="space-y-8">
+          {STORY_STEPS.map((step, idx) => (
+            <div key={step.num} className="border-t border-[#D8D6CF] pt-5 space-y-3">
+              <div className="overflow-hidden rounded-[6px] border border-white/[0.12] bg-[#0B0B0B]">
+                <StepVisual stepIndex={idx} />
+              </div>
+              <div>
+                <div className="font-['IBM_Plex_Mono',monospace] text-[10px] uppercase tracking-[0.16em] text-[#E13D2C]">
+                  {step.num}
+                </div>
+                <h3 className="mt-1 text-2xl font-light tracking-[-0.03em] text-[#171717]">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#85837E]">
+                  {step.body}
+                </p>
+              </div>
+            </div>
           ))}
         </div>
       </div>

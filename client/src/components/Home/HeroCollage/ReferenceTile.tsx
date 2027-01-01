@@ -62,10 +62,10 @@ const ReferenceTile = memo(function ReferenceTile({ tile }: ReferenceTileProps) 
   };
 
   const shadowClass =
-    "ring-1 ring-black/[0.12] dark:ring-[#c8a97e]/[0.18] shadow-[0_24px_55px_-12px_rgba(23,21,18,0.28),0_8px_20px_-6px_rgba(23,21,18,0.14)] dark:shadow-[0_28px_68px_-10px_rgba(0,0,0,0.92),0_0_28px_-8px_rgba(200,169,126,0.18)]";
+    "ring-1 ring-[#171717]/[0.1] dark:ring-white/[0.14] shadow-[0_18px_42px_-12px_rgba(23,23,23,0.22)] dark:shadow-[0_22px_50px_-10px_rgba(0,0,0,0.88)]";
 
   const cardSurface =
-    "bg-[#fcfbf8] dark:bg-[#191714] text-[#171512] dark:text-[#f2eee6]";
+    "bg-white dark:bg-[#212120] text-[#171717] dark:text-[#F5F3EE]";
 
   switch (tile.kind) {
     /* Instagram photo post (header + real photo + caption/likes) */

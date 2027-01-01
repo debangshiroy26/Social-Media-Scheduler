@@ -3,40 +3,49 @@
 /* Theme is switched by toggling the `dark` class on <html> (see src/theme.ts) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ---------- Colour tokens (see design.md) ---------- */
+/* ---------- Strict Editorial Colour & Layout Tokens ---------- */
 :root {
-    --background: #f5f2ec;
-    --surface: #fcfbf8;
-    --surface-highlight: #ebe6dc;
-    --border: #ddd6c8;
-    --text-primary: #171512;
-    --text-secondary: #686156;
-    --accent-purple: #8c6a3d;
+    --ed-bg: #f5f3ee;
+    --ed-surface: #ffffff;
+    --ed-ink: #171717;
+    --ed-muted: #85837e;
+    --ed-rule: #d8d6cf;
+    --ed-font-display: "DM Sans", "Inter", sans-serif;
+    --ed-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --ed-max-w: 1440px;
+
+    --background: var(--ed-bg);
+    --surface: var(--ed-surface);
+    --surface-highlight: #edeae2;
+    --border: var(--ed-rule);
+    --text-primary: var(--ed-ink);
+    --text-secondary: var(--ed-muted);
+    --accent-purple: var(--ed-ink);
     --accent-green: #2f6f4e;
-    --danger: #b43c3c;
-    --warning: #9a6720;
-    --inverse: #171512;
-    --inverse-text: #f5f2ec;
-    --glow: rgba(140, 106, 61, 0.06);
-    --scrollbar: #cbc2b2;
+    --danger: #c43628;
+    --warning: #8f6324;
+    --inverse: var(--ed-ink);
+    --inverse-text: var(--ed-bg);
+    --glow: transparent;
+    --scrollbar: #c9c6bd;
     color-scheme: light;
 }
 
 .dark {
-    --background: #0d0c0b;
-    --surface: #151412;
-    --surface-highlight: #1e1c19;
-    --border: #2a2722;
-    --text-primary: #f2eee6;
-    --text-secondary: #9c9487;
-    --accent-purple: #c8a97e;
+    --background: #171717;
+    --surface: #1e1e1d;
+    --surface-highlight: #242422;
+    --border: #2e2d2a;
+    --text-primary: #f5f3ee;
+    --text-secondary: #85837e;
+    --accent-purple: #f5f3ee;
     --accent-green: #5ca37d;
-    --danger: #e07a7a;
+    --danger: #e13d2c;
     --warning: #d8a962;
-    --inverse: #f2eee6;
-    --inverse-text: #12110f;
-    --glow: rgba(200, 169, 126, 0.07);
-    --scrollbar: #332f29;
+    --inverse: #f5f3ee;
+    --inverse-text: #171717;
+    --glow: transparent;
+    --scrollbar: #3a3935;
     color-scheme: dark;
 }
 
@@ -88,7 +97,7 @@
 }
 
 html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
 }
 
 body {
@@ -142,6 +151,43 @@ button {
         box-shadow:
             0 0 0 1px color-mix(in srgb, var(--text-primary) 10%, transparent),
             0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* ---------- Reusable Editorial Utilities ---------- */
+@utility ed-container {
+    width: 100%;
+    max-width: var(--ed-max-w);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+    @media (min-width: 640px) {
+        padding-inline: 2rem;
+    }
+    @media (min-width: 1024px) {
+        padding-inline: 3.5rem;
+    }
+}
+
+@utility ed-label {
+    font-family: var(--ed-font-mono);
+    font-size: 0.65625rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #features,
+    #band-cta {
+        background-color: #171717;
+    }
+    #how-it-works,
+    #pricing,
+    #band-footer {
+        background-color: #f5f3ee;
+    }
+    #band-testimonials {
+        background-color: #ffffff;
     }
 }
 
