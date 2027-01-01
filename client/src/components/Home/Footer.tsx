@@ -10,9 +10,9 @@ export default function Footer() {
   return (
     <footer className="bg-transparent text-[#171717] font-['DM_Sans',sans-serif]">
       <div className="ed-container pt-20 pb-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-12 mb-14 sm:mb-16">
           {/* Brand */}
-          <div className="lg:col-span-2">
+          <div className="col-span-2">
             <Link
               to="/"
               onClick={() => scrollTo(0, 0)}

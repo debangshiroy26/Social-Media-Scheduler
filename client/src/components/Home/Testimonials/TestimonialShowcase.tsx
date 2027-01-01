@@ -154,16 +154,35 @@ export default function TestimonialShowcase() {
     <MotionConfig reducedMotion="user">
       <div ref={containerRef} className="mx-auto w-full max-w-[1440px]">
         {/* Seamless editorial heading on white band */}
-        <h2 className="text-center font-['DM_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[3.75rem] font-light tracking-[-0.03em] text-[#171717] leading-[1.04]">
+        <h2 className="px-5 text-center font-['DM_Sans',sans-serif] text-[2rem] sm:text-5xl lg:text-[3.75rem] font-normal tracking-[-0.03em] text-[#171717] leading-[1.06]">
           <span className="block">Don&apos;t take our word</span>
           <span className="block text-[#85837E]">for it</span>
         </h2>
 
-        {/* Generous unclipped stage holding all 9 large clickable square cards */}
+        {/* Mobile: clean horizontal snap-scroll strip matching Ofici mobile readability */}
+        <div className="mt-8 flex md:hidden overflow-x-auto snap-x snap-mandatory gap-4 px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {DECK_TESTIMONIALS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setModalItem(item)}
+              aria-label={
+                item.type === "video"
+                  ? `Watch demo video and read full review from ${item.name}`
+                  : `Read full review and rating from ${item.name}`
+              }
+              className="shrink-0 snap-center cursor-pointer border-0 bg-transparent p-0 text-left focus:outline-none"
+            >
+              <TestimonialCard item={item} isActive={false} />
+            </button>
+          ))}
+        </div>
+
+        {/* Desktop & Tablet: unclipped overlapping 9-card spring deck */}
         <div
           ref={deckRef}
           onMouseLeave={() => setActiveIndex(null)}
-          className="relative mx-auto mt-10 sm:mt-14 h-[260px] sm:h-[320px] lg:h-[390px] w-full"
+          className="hidden md:block relative mx-auto mt-14 h-[320px] lg:h-[390px] w-full"
         >
           {DECK_TESTIMONIALS.map((item, index) => {
             const isActive = activeIndex === index;
@@ -275,7 +294,7 @@ export default function TestimonialShowcase() {
                       </span>
                     </div>
 
-                    <p className="mt-4 font-serif text-[19px] sm:text-[21px] leading-[1.45] text-fg">
+                    <p className="mt-4 text-[18px] sm:text-[20px] font-normal tracking-[-0.015em] leading-[1.45] text-fg">
                       “{modalItem.fullReview}”
                     </p>
 

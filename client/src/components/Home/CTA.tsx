@@ -3,7 +3,7 @@ import { ArrowRightIcon } from "lucide-react";
 
 export default function CTA() {
   return (
-    <section className="bg-transparent text-[#F5F3EE] py-28 md:py-36 font-['DM_Sans',sans-serif]">
+    <section className="bg-transparent text-[#F5F3EE] py-20 md:py-36 font-['DM_Sans',sans-serif]">
       <div className="ed-container">
         <div className="mx-auto max-w-3xl text-center">
           <div className="mb-6 inline-flex items-center gap-2.5 ed-label text-[#85837E]">
@@ -11,7 +11,7 @@ export default function CTA() {
             <span>Ready to grow?</span>
           </div>
 
-          <h2 className="text-4xl sm:text-5xl md:text-[4rem] font-light tracking-[-0.03em] leading-[1.04] text-[#F5F3EE]">
+          <h2 className="text-[2rem] sm:text-5xl md:text-[4rem] font-normal tracking-[-0.03em] leading-[1.06] text-[#F5F3EE]">
             Automate your social
             <br />
             <span className="text-[#9C9991]">media today</span>

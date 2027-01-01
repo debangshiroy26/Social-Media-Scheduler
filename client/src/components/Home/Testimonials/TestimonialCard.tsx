@@ -23,7 +23,7 @@ const TestimonialCard = memo(function TestimonialCard({
     return (
       <article
         style={{ backgroundColor: item.bg }}
-        className={`relative aspect-square w-[172px] sm:w-[216px] lg:w-[268px] overflow-hidden rounded-[20px] border border-white/[0.15] text-white select-none transition-shadow duration-300 ${shadowClass}`}
+        className={`relative aspect-square w-[228px] sm:w-[216px] lg:w-[268px] overflow-hidden rounded-[20px] border border-white/[0.15] text-white select-none transition-shadow duration-300 ${shadowClass}`}
       >
         <img
           src={item.videoPoster}
@@ -55,10 +55,10 @@ const TestimonialCard = memo(function TestimonialCard({
 
         {/* Author details */}
         <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 lg:p-5">
-          <div className="text-[11.5px] sm:text-[13px] lg:text-[14.5px] font-semibold leading-tight">
+          <div className="text-[13px] sm:text-[13px] lg:text-[14.5px] font-semibold leading-tight">
             {item.name}
           </div>
-          <div className="mt-0.5 truncate text-[9px] sm:text-[10px] lg:text-[11.5px] text-white/80">
+          <div className="mt-0.5 truncate text-[10.5px] sm:text-[10px] lg:text-[11.5px] text-white/80">
             {item.role}
           </div>
         </div>
@@ -69,18 +69,18 @@ const TestimonialCard = memo(function TestimonialCard({
   return (
     <article
       style={{ backgroundColor: item.bg }}
-      className={`flex aspect-square w-[172px] sm:w-[216px] lg:w-[268px] flex-col justify-between rounded-[20px] border border-black/[0.08] p-4 sm:p-5 lg:p-7 text-[#171512] select-none transition-shadow duration-300 ${shadowClass}`}
+      className={`flex aspect-square w-[228px] sm:w-[216px] lg:w-[268px] flex-col justify-between rounded-[20px] border border-black/[0.08] p-5 sm:p-5 lg:p-7 text-[#171512] select-none transition-shadow duration-300 ${shadowClass}`}
     >
-      <p className="text-[10.5px] sm:text-[12.5px] lg:text-[14.5px] leading-[1.44] sm:leading-[1.5] tracking-[-0.01em] text-[#1b1916]">
+      <p className="text-[13px] sm:text-[12.5px] lg:text-[14.5px] leading-[1.46] sm:leading-[1.5] tracking-[-0.01em] text-[#1b1916]">
         “{item.quote}”
       </p>
 
       <div className="pt-3 border-t border-black/[0.09] flex items-end justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[10.5px] sm:text-[12.5px] lg:text-[13.5px] font-semibold tracking-[-0.01em] text-[#141210] leading-tight">
+          <div className="text-[12.5px] sm:text-[12.5px] lg:text-[13.5px] font-semibold tracking-[-0.01em] text-[#141210] leading-tight">
             {item.name}
           </div>
-          <div className="mt-0.5 truncate text-[8.5px] sm:text-[10px] lg:text-[11px] leading-snug text-[#2e2a25]/74">
+          <div className="mt-0.5 truncate text-[10px] sm:text-[10px] lg:text-[11px] leading-snug text-[#2e2a25]/74">
             {item.role}
           </div>
         </div>

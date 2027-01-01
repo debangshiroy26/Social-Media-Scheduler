@@ -56,7 +56,7 @@ export default function Pricing() {
   return (
     <section
       id="pricing"
-      className="bg-transparent text-[#171717] py-24 md:py-32 font-['DM_Sans',sans-serif]"
+      className="bg-transparent text-[#171717] py-20 md:py-32 font-['DM_Sans',sans-serif]"
     >
       <div className="ed-container">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end border-b border-[#D8D6CF] pb-12 mb-12 md:mb-16">
@@ -65,7 +65,7 @@ export default function Pricing() {
               <span className="size-1.5 rounded-full bg-[#171717]" aria-hidden="true" />
               <span>Simple pricing</span>
             </div>
-            <h2 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-light tracking-[-0.03em] leading-[1.04] text-[#171717]">
+            <h2 className="text-[2rem] sm:text-5xl lg:text-[3.75rem] font-normal tracking-[-0.03em] leading-[1.06] text-[#171717]">
               Plans for every stage
               <br />
               <span className="text-[#85837E]">of growth</span>
@@ -80,7 +80,7 @@ export default function Pricing() {
           {pricingPlans.map((plan) => (
             <div
               key={plan.name}
-              className={`flex flex-col justify-between p-8 lg:p-10 ${
+              className={`flex flex-col justify-between p-6 sm:p-8 lg:p-10 ${
                 plan.highlight ? "bg-[#171717] text-[#F5F3EE]" : "bg-white text-[#171717]"
               }`}
             >
@@ -106,7 +106,7 @@ export default function Pricing() {
                 </div>
 
                 <div className="mt-8 flex items-baseline gap-1.5">
-                  <span className="text-5xl font-light tracking-[-0.04em] tabular-nums">
+                  <span className="text-4xl sm:text-5xl font-normal tracking-[-0.04em] tabular-nums">
                     {plan.price}
                   </span>
                   {plan.period && (

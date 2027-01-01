@@ -157,7 +157,7 @@ function CreatePostVisual() {
     <div className="relative flex h-full w-full flex-col justify-center bg-[#0B0B0B] p-4 sm:p-6">
       <div className="relative z-10 rounded-[6px] border border-white/[0.12] bg-[#141413] shadow-[0_22px_50px_-24px_rgba(0,0,0,0.75)]">
         {/* Top bar */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3">
           <div className="flex items-center gap-2">
             <img
               src={imgBlazer}
