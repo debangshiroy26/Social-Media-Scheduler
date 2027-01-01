@@ -80,17 +80,15 @@ export default function Pricing() {
           {pricingPlans.map((plan) => (
             <div
               key={plan.name}
-              className={`flex flex-col justify-between p-6 sm:p-8 lg:p-10 ${
-                plan.highlight ? "bg-[#171717] text-[#F5F3EE]" : "bg-white text-[#171717]"
-              }`}
+              className={`flex flex-col justify-between p-6 sm:p-8 lg:p-10 ${plan.highlight ? "bg-[#171717] text-[#F5F3EE]" : "bg-white text-[#171717]"
+                }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 pb-6 border-b border-current/12">
                   <div className="flex items-center gap-3">
                     <span
-                      className={`font-['IBM_Plex_Mono',monospace] text-[11px] tracking-[0.14em] ${
-                        plan.highlight ? "text-[#9C9991]" : "text-[#85837E]"
-                      }`}
+                      className={`font-['IBM_Plex_Mono',monospace] text-[11px] tracking-[0.14em] ${plan.highlight ? "text-[#9C9991]" : "text-[#85837E]"
+                        }`}
                     >
                       {plan.num}
                     </span>
@@ -111,9 +109,8 @@ export default function Pricing() {
                   </span>
                   {plan.period && (
                     <span
-                      className={`text-sm ${
-                        plan.highlight ? "text-[#9C9991]" : "text-[#85837E]"
-                      }`}
+                      className={`text-sm ${plan.highlight ? "text-[#9C9991]" : "text-[#85837E]"
+                        }`}
                     >
                       {plan.period}
                     </span>
@@ -121,9 +118,8 @@ export default function Pricing() {
                 </div>
 
                 <p
-                  className={`mt-4 text-sm leading-relaxed ${
-                    plan.highlight ? "text-[#B8B5AE]" : "text-[#85837E]"
-                  }`}
+                  className={`mt-4 text-sm leading-relaxed ${plan.highlight ? "text-[#B8B5AE]" : "text-[#85837E]"
+                    }`}
                 >
                   {plan.description}
                 </p>
@@ -132,9 +128,8 @@ export default function Pricing() {
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-center gap-3 text-sm">
                       <CheckIcon
-                        className={`size-3.5 shrink-0 ${
-                          plan.highlight ? "text-[#F5F3EE]" : "text-[#171717]"
-                        }`}
+                        className={`size-3.5 shrink-0 ${plan.highlight ? "text-[#F5F3EE]" : "text-[#171717]"
+                          }`}
                       />
                       <span
                         className={
@@ -150,11 +145,10 @@ export default function Pricing() {
 
               <Link
                 to="/#"
-                className={`mt-10 block w-full py-3.5 text-center text-xs font-medium uppercase tracking-[0.14em] transition-opacity hover:opacity-82 ${
-                  plan.highlight
+                className={`mt-10 block w-full py-3.5 text-center text-xs font-medium uppercase tracking-[0.14em] transition-opacity hover:opacity-82 ${plan.highlight
                     ? "bg-[#F5F3EE] text-[#171717]"
                     : "border border-[#171717] text-[#171717] hover:bg-[#171717] hover:text-[#F5F3EE]"
-                }`}
+                  }`}
               >
                 {plan.cta}
               </Link>

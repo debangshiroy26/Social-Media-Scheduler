@@ -105,7 +105,7 @@ function OficiRotatingWord() {
 
 export default function Hero() {
   return (
-    <section className="relative -mt-[64px] sm:-mt-[72px] pt-[64px] sm:pt-[72px] min-h-[100svh] flex items-center justify-center overflow-hidden bg-transparent">
+    <section className="relative min-h-[100svh] flex items-center justify-center overflow-hidden bg-transparent">
       {/* Continuous 3D kinetic editorial collage */}
       <FathomSocialGallery />
 
@@ -141,7 +141,7 @@ export default function Hero() {
       </div>
 
       {/* Preserved bottom caption & CTAs */}
-      <div className="absolute inset-x-0 bottom-6 sm:bottom-10 z-30 flex flex-col items-center gap-3 sm:gap-3.5 px-5 sm:px-6 text-center">
+      <div className="absolute inset-x-0 bottom-20 sm:bottom-24 z-30 flex flex-col items-center gap-3 sm:gap-3.5 px-5 sm:px-6 text-center">
         <p
           style={{ color: "var(--page-ink, var(--text-primary))" }}
           className="max-w-xs sm:max-w-none text-xs sm:text-[13px] tracking-[0.01em] opacity-80"
