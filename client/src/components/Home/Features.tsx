@@ -232,7 +232,7 @@ export default function Features() {
                 <span>01 · What we do</span>
               </div>
 
-              <h2 className="max-w-md text-[2rem] lg:text-[2.6rem] xl:text-[2.95rem] font-light tracking-[-0.03em] leading-[1.05] text-[#F5F3EE]">
+              <h2 className="max-w-md text-[2rem] lg:text-[2.6rem] xl:text-[2.95rem] font-normal tracking-[-0.03em] leading-[1.06] text-[#F5F3EE]">
                 Automate your entire social media workflow
               </h2>
 
@@ -247,7 +247,7 @@ export default function Features() {
                   return (
                     <li
                       key={f.num}
-                      className={`flex items-baseline gap-3 text-[1.08rem] lg:text-[1.28rem] xl:text-[1.38rem] font-light tracking-[-0.02em] leading-[1.24] transition-colors duration-200 ${
+                      className={`flex items-baseline gap-3 text-[1.08rem] lg:text-[1.28rem] xl:text-[1.38rem] font-normal tracking-[-0.02em] leading-[1.24] transition-colors duration-200 ${
                         isActive ? "text-[#F5F3EE]" : "text-[#4D4C48]"
                       }`}
                     >
@@ -305,7 +305,7 @@ export default function Features() {
             <span className="size-1.5 rounded-full bg-[#E13D2C]" aria-hidden="true" />
             <span>01 · What we do</span>
           </div>
-          <h2 className="text-3xl font-light tracking-[-0.03em] leading-[1.06] text-[#F5F3EE]">
+          <h2 className="text-[2rem] font-normal tracking-[-0.03em] leading-[1.08] text-[#F5F3EE]">
             Automate your entire social media workflow
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#85837E]">
@@ -319,7 +319,7 @@ export default function Features() {
               <div className="font-['IBM_Plex_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#E13D2C]">
                 {f.num}
               </div>
-              <h3 className="mt-1 text-2xl font-light tracking-[-0.025em] text-[#F5F3EE]">
+              <h3 className="mt-1 text-[1.375rem] font-normal tracking-[-0.025em] text-[#F5F3EE]">
                 {f.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#85837E]">

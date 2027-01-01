@@ -119,41 +119,45 @@ export const SmartSchedulingStage = () => {
 
   return (
     <StudioFrame label="Scheduler · Queue" status="4 queued">
-      <div className="grid grid-cols-7 gap-1.5 text-center font-['IBM_Plex_Mono',monospace] text-[9px] uppercase tracking-[0.14em] text-[#85837E] mb-2">
-        {days.map((day) => (
-          <span key={day}>{day}</span>
-        ))}
-      </div>
-      <div className="grid grid-cols-7 gap-1.5">
-        {slots.map((s) => (
-          <div
-            key={s.d}
-            className={`min-h-[82px] border p-1.5 flex flex-col justify-between ${
-              s.active
-                ? "border-[#E13D2C]/70 bg-[#FDF4F2]"
-                : "border-[#E5E2DA] bg-[#FAF9F6]"
-            }`}
-          >
-            <span
-              className={`font-['IBM_Plex_Mono',monospace] text-[10px] tabular-nums ${
-                s.active ? "text-[#171717] font-medium" : "text-[#85837E]"
-              }`}
-            >
-              {s.d}
-            </span>
-            {s.tag && (
-              <span
-                className={`px-1 py-0.5 text-[7.5px] font-medium truncate ${
+      <div className="overflow-x-auto -mx-1 px-1">
+        <div className="min-w-[420px] sm:min-w-0">
+          <div className="grid grid-cols-7 gap-1.5 text-center font-['IBM_Plex_Mono',monospace] text-[9px] uppercase tracking-[0.14em] text-[#85837E] mb-2">
+            {days.map((day) => (
+              <span key={day}>{day}</span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1.5">
+            {slots.map((s) => (
+              <div
+                key={s.d}
+                className={`min-h-[82px] border p-1.5 flex flex-col justify-between ${
                   s.active
-                    ? "bg-[#E13D2C] text-white"
-                    : "bg-[#EAE8E2] text-[#171717]"
+                    ? "border-[#E13D2C]/70 bg-[#FDF4F2]"
+                    : "border-[#E5E2DA] bg-[#FAF9F6]"
                 }`}
               >
-                {s.tag}
-              </span>
-            )}
+                <span
+                  className={`font-['IBM_Plex_Mono',monospace] text-[10px] tabular-nums ${
+                    s.active ? "text-[#171717] font-medium" : "text-[#85837E]"
+                  }`}
+                >
+                  {s.d}
+                </span>
+                {s.tag && (
+                  <span
+                    className={`px-1 py-0.5 text-[7.5px] font-medium truncate ${
+                      s.active
+                        ? "bg-[#E13D2C] text-white"
+                        : "bg-[#EAE8E2] text-[#171717]"
+                    }`}
+                  >
+                    {s.tag}
+                  </span>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
 
       <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#EAE8E2] pt-4">

@@ -222,7 +222,7 @@ export default function HowItWorks() {
               <span>Simple setup</span>
             </div>
 
-            <h2 className="mb-2 max-w-md text-[1.85rem] lg:text-[2.25rem] xl:text-[2.5rem] font-light tracking-[-0.03em] leading-[1.06] text-[#171717]">
+            <h2 className="mb-2 max-w-md text-[1.85rem] lg:text-[2.25rem] xl:text-[2.5rem] font-normal tracking-[-0.03em] leading-[1.06] text-[#171717]">
               Up and running in minutes
             </h2>
             <p className="mb-5 max-w-md text-[13.5px] leading-relaxed text-[#85837E]">
@@ -236,7 +236,7 @@ export default function HowItWorks() {
                     ref={(el) => {
                       stepTitleRefs.current[idx] = el;
                     }}
-                    className="flex items-baseline gap-3 text-[1.15rem] lg:text-[1.4rem] xl:text-[1.55rem] font-light tracking-[-0.03em] leading-[1.15] text-[#171717]"
+                    className="flex items-baseline gap-3 text-[1.15rem] lg:text-[1.4rem] xl:text-[1.55rem] font-normal tracking-[-0.03em] leading-[1.15] text-[#171717]"
                   >
                     <span className="font-['IBM_Plex_Mono',monospace] text-[10.5px] tracking-[0.14em] shrink-0">
                       {step.num} —
@@ -265,7 +265,7 @@ export default function HowItWorks() {
             <span className="size-1.5 rounded-full bg-[#E13D2C]" aria-hidden="true" />
             <span>Simple setup</span>
           </div>
-          <h2 className="text-3xl font-light tracking-[-0.03em] leading-[1.08] text-[#171717]">
+          <h2 className="text-[2rem] font-normal tracking-[-0.03em] leading-[1.08] text-[#171717]">
             Up and running in minutes
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#85837E]">
@@ -283,7 +283,7 @@ export default function HowItWorks() {
                 <div className="font-['IBM_Plex_Mono',monospace] text-[10px] uppercase tracking-[0.16em] text-[#E13D2C]">
                   {step.num}
                 </div>
-                <h3 className="mt-1 text-2xl font-light tracking-[-0.03em] text-[#171717]">
+                <h3 className="mt-1 text-[1.375rem] font-normal tracking-[-0.025em] text-[#171717]">
                   {step.title}
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#85837E]">
