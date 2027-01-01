@@ -153,10 +153,10 @@ export default function TestimonialShowcase() {
   return (
     <MotionConfig reducedMotion="user">
       <div ref={containerRef} className="mx-auto w-full max-w-[1440px]">
-        {/* Seamless theme-aware heading */}
-        <h2 className="text-center font-serif text-4xl sm:text-5xl lg:text-[3.75rem] font-normal tracking-[-0.02em] text-fg leading-[1.04]">
+        {/* Seamless editorial heading on white band */}
+        <h2 className="text-center font-['DM_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[3.75rem] font-light tracking-[-0.03em] text-[#171717] leading-[1.04]">
           <span className="block">Don&apos;t take our word</span>
-          <span className="block italic text-muted">for it</span>
+          <span className="block text-[#85837E]">for it</span>
         </h2>
 
         {/* Generous unclipped stage holding all 9 large clickable square cards */}
@@ -203,7 +203,7 @@ export default function TestimonialShowcase() {
           })}
         </div>
 
-        <p className="mt-4 text-center text-[11px] tracking-wide text-muted/75">
+        <p className="mt-4 text-center text-[11px] tracking-wide text-[#85837E]">
           Click any card to read the full review and rating
         </p>
       </div>
